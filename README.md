@@ -15,6 +15,7 @@ Design-Änderungen passieren nur in den Werkzeugen; die Rezepte müssen dafür n
 
 Ein Rezept pro Freund in `rezepte/` mit `"kapitel": "Rezepte von Freunden"` und zusätzlich `freund` (Name unter dem Titel),
 `fotos` (1–3 Dateinamen), optional `widmung` (Handschrift-Zettel) und `reihenfolge` (bei mehreren Rezepten einer Person).
+Sortiert wird nach dem Namen; mit `sortierung` lässt sich ein Rezept woanders einreihen (Tobi: `"Hanna 9"` = direkt hinter Hanna).
 Die Fotos liegen in `rezepte/fotos/` und werden **nicht** ins (öffentliche) Repo hochgeladen; eine Kopie liegt im
 Projektordner unter `kochbuch/freunde/fotos/`. Fehlt ein Foto, wird es einfach weggelassen (z. B. Beppis Personenfoto, bis es da ist).
 

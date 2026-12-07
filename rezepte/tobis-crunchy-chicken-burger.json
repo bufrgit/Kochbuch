@@ -9,7 +9,8 @@
   "geschaetzt": [],
   "aenderungen": [
     "Rezept von Tobi (eigener Text), im Buchstil gestrafft",
-    "Titel ohne Namen, weil darunter „von …“ steht (Wunsch Frederic)"
+    "Titel ohne Namen, weil darunter „von …“ steht (Wunsch Frederic)",
+    "Steht auf Wunsch direkt hinter Hannas Rezepten (Feld sortierung)"
   ],
   "freigegeben": false,
   "id": "tobis-crunchy-chicken-burger",
@@ -87,5 +88,6 @@
     "tobi-person.jpg",
     "tobi-essen.jpg"
   ],
-  "quelle": "Google-Doc im Drive-Ordner Freunde/Tobi"
+  "quelle": "Google-Doc im Drive-Ordner Freunde/Tobi",
+  "sortierung": "Hanna 9"
 }

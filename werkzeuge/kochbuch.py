@@ -27,7 +27,7 @@ def rezepte():
     for r in alle:
         by.setdefault(r["kapitel"], []).append(r)
     for k in by:
-        by[k].sort(key=lambda r: (r.get("freund", r["titel"]).lower(), r.get("reihenfolge", 0), r["titel"].lower()))
+        by[k].sort(key=lambda r: (r.get("sortierung", r.get("freund", r["titel"])).lower(), r.get("reihenfolge", 0), r["titel"].lower()))
     return by
 
 
@@ -178,7 +178,7 @@ def build(out, toc_pages=2, nur=None):
             li = "".join(f'<li><div class="mv">{motiv(k)}</div>{e(k)}<span>{len(by.get(k, []))} Rezepte</span></li>' for k in kaps) if len(kaps) > 1 else ""
             if o == FREUNDE:
                 li = "".join(f'<li>{e(r.get("freund", ""))}<span>{seiten_nr[r["id"]]}</span></li>'
-                             for r in by.get(FREUNDE, []) if r.get("reihenfolge", 1) == 1 or "reihenfolge" not in r)
+                             for r in by.get(FREUNDE, []) if r.get("reihenfolge", 1) == 1)
             pages.append(f'<section data-ober="{e(o)}" class="page trenn" style="background:{farbe}"><div class="k">Kapitel {[a[0] for a in OBER].index(o) + 1}</div><h1>{e(o)}</h1><div class="spruch">{e(spruch)}</div><ul>{li}</ul><div class="nr">{n}</div></section>')
         else:
             r = x; sel = f'.s{n}'
