@@ -3,3 +3,5 @@ __pycache__/
 _site/
 rezepte/fotos/
 design/buch.html
+design/umschlag.html
+design/umschlag_render.js

@@ -10,7 +10,10 @@ def stern(x, y, r, c, o=1):
         a = -math.pi / 2 + i * math.pi / 5
         rr = r if i % 2 == 0 else r * .45
         pts.append(f"{x + rr * math.cos(a):.1f},{y + rr * math.sin(a):.1f}")
-    return f'<polygon points="{" ".join(pts)}" fill="{c}" opacity="{o}"/>'
+    if o < 1:  # Deckkraft vorab mit dem Papierton mischen (keine Transparenz im Druck-PDF)
+        h = lambda x: [int(x[i:i + 2], 16) for i in (1, 3, 5)]
+        c = "#" + "".join(f"{round(a * o + p * (1 - o)):02x}" for a, p in zip(h(c), h("#fbf3e8")))
+    return f'<polygon points="{" ".join(pts)}" fill="{c}"/>'
 
 TANNE = ('<g stroke="#2f5d3a" stroke-width="2.2" fill="none" stroke-linecap="round">'
          '<path d="M15 95 Q55 60 100 18"/>'
@@ -75,5 +78,6 @@ def css(kapitel, sel):
     t = {**STANDARD, **THEMEN.get(kapitel, {})}
     return (f"{sel}{{background:{t['papier']}}}{sel} .kap,{sel} h2,{sel} .steps li:before{{color:{t['a']}}}"
             f"{sel} .zut .grp{{color:{t['b']}}}{sel} .note{{background:{t['zettel']}}}"
-            f"{sel} .motiv{{position:absolute;top:9mm;right:10mm;width:26mm;height:26mm;opacity:.9}}"
+            f"{sel} .motiv{{position:absolute;top:9mm;right:10mm;width:26mm;height:26mm}}"
+            f"{sel} .kap .ok{{opacity:1;color:color-mix(in srgb,{t['a']} 65%,{t['papier']})}}"
             f"{sel} h1{{padding-right:24mm}}{t.get('extra','')}"), t

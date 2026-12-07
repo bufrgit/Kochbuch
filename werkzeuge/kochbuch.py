@@ -15,6 +15,7 @@ OBER = [  # Reihenfolge, Farbe, Spruch
     ("Rezepte von Freunden", "#b8653f", ["Rezepte von Freunden"], "Gekocht und geteilt von lieben Menschen"),
 ]
 FREUNDE = "Rezepte von Freunden"
+FREUNDE_ERWARTET = 10  # so viele Personen kommen ins Kapitel; fehlende bekommen bis dahin eine Platzhalterseite am Kapitelende
 FOTOS = os.path.join(ROOT, "rezepte", "fotos")  # Fotos der Freunde; bewusst nicht im (öffentlichen) Repo, siehe .gitignore
 TOC_ZEILEN = 46
 REGISTER = {"Pfanne & Co": "Pfanne", "Herzhaft gebacken": "Gebacken", "Salate, Dips & Saucen": "Salate", "Kuchen & Backen": "Kuchen", "Weihnachtsbäckerei": "Advent", FREUNDE: "Freunde"}
@@ -35,17 +36,54 @@ def motiv(kap):
     return themen.THEMEN.get(kap, {}).get("motiv", "")
 
 
+# --- Druckformat Blurb Hardcover "Standard Hochformat" 20 x 25 cm (8 x 10 in) ---------------------------
+# Endformat 203,2 x 254 mm. Beschnitt 3,175 mm (1/8 in) oben, unten und außen; am Bund kein Beschnitt
+# (so verlangt es der Blurb-Rechner: Seitengröße 8,125 x 10,25 in = 585 x 738 pt). Mit BESCHNITT_BUND = True
+# bekommt auch der Bund 3,175 mm (Seite dann 209,55 x 260,35 mm), falls der Rechner das anders angibt.
+ENDFORMAT = (203.2, 254.0)
+BESCHNITT = 3.175
+BESCHNITT_BUND = False
+BASIS_B = 180.0                       # Layoutbreite in "Basis-mm"; per CSS-zoom auf das Endformat skaliert
+Z = ENDFORMAT[0] / BASIS_B            # 1,1289: Schriften wirken 13 % größer als im Basis-Layout
+BASIS_H = ENDFORMAT[1] / Z            # 225 mm
+BB = BESCHNITT / Z                    # Beschnitt in Basis-mm
+PDF_B = ENDFORMAT[0] + BESCHNITT * (2 if BESCHNITT_BUND else 1)
+PDF_H = ENDFORMAT[1] + 2 * BESCHNITT
+BUND, AUSSEN = 15.0, 13.0             # Innen- (Bund) und Außenrand der Textseiten in Basis-mm (16,9 / 14,7 mm effektiv)
+SCHRIFTEN = os.path.join(ROOT, "werkzeuge", "schriften")
+
+
+def schriften_css():
+    """Feste Schriftschnitte (aus den Google-Fonts-Variablen-Fonts erzeugt), damit sie als TrueType eingebettet werden."""
+    faces = [("Fraunces", 400, "normal", "Fraunces-Regular"), ("Fraunces", 600, "normal", "Fraunces-SemiBold"),
+             ("Fraunces", 700, "normal", "Fraunces-SemiBold"), ("Fraunces", 400, "italic", "Fraunces-Italic"),
+             ("FrauncesDisplay", 600, "normal", "FrauncesDisplay-SemiBold"),
+             ("Caveat", 400, "normal", "Caveat-Medium"), ("Caveat", 500, "normal", "Caveat-Medium"), ("Caveat", 700, "normal", "Caveat-Bold"),
+             ("Karla", 400, "normal", "Karla-Regular"), ("Karla", 600, "normal", "Karla-SemiBold"), ("Karla", 700, "normal", "Karla-Bold")]
+    # ♥ und ☺ fehlen in den Buchschriften -> DejaVu Sans (statt Farb-Emoji-Schrift, die nur als Type 3 in RGB eingebettet würde)
+    extra = "".join(f'@font-face{{font-family:"{f}";font-weight:{w};src:local("DejaVu Sans"),url("file:///usr/share/fonts/truetype/dejavu/DejaVuSans.ttf");unicode-range:U+2665,U+263A}}'
+                    for f in ("Fraunces", "Caveat", "Karla") for w in (400, 500, 600, 700))
+    return extra + "".join(f'@font-face{{font-family:"{f}";font-weight:{w};font-style:{st};src:url("file://{SCHRIFTEN}/{n}.ttf")}}' for f, w, st, n in faces)
+
+
+def format_css():
+    b = BB; bi = BB if BESCHNITT_BUND else 0
+    return f"""
+@page{{size:{PDF_B:.3f}mm {PDF_H:.3f}mm;margin:0}}
+.page{{width:{BASIS_B}mm;height:{BASIS_H:.4f}mm;zoom:{Z:.6f};margin:{b:.4f}mm {b:.4f}mm {b:.4f}mm {bi:.4f}mm;overflow:clip;overflow-clip-margin:{b:.4f}mm}}
+.page:nth-of-type(even){{margin:{b:.4f}mm {bi:.4f}mm {b:.4f}mm {b:.4f}mm}}
+.rz.su,.toc:nth-of-type(odd){{padding-left:{BUND}mm;padding-right:{AUSSEN}mm}}.rz.sg,.toc:nth-of-type(even){{padding-right:{BUND}mm;padding-left:{AUSSEN}mm}}
+.rz.sg .motiv{{right:{BUND + 1}mm}}
+.reg.r{{right:-{b:.4f}mm;padding-right:{b + 5.8:.4f}mm;width:{b + 9.8:.4f}mm}}.reg.l{{left:-{b:.4f}mm;padding-left:{b + 5.8:.4f}mm;width:{b + 9.8:.4f}mm}}
+.nr{{bottom:7mm}}
+.cols{{grid-template-columns:50mm 1fr}}.zut .m{{flex:0 0 17mm}}.qr{{width:56mm}}
+"""
+
+
 BUCH_CSS = """
-@page{size:216mm 303mm;margin:0}  /* DIN A4 + 3 mm Beschnitt rundum */
-/* DIN A4: A5-Layout mit 25 % Zoom auf etwas größerer Grundfläche (168 x 237,6 mm -> 210 x 297 mm) */
-.page{width:168mm;height:237.6mm;zoom:1.25;margin:2.4mm;overflow:clip;overflow-clip-margin:2.4mm}
-/* Randregister: farbiger Reiter je Unterkapitel an der Außenkante, gestaffelt; reicht 3 mm in den Beschnitt */
-.reg{position:absolute;width:10.4mm;height:16mm;display:flex;align-items:center;justify-content:center;color:#fff;font:700 6.4pt Karla,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.reg{position:absolute;width:12.6mm;height:16mm;display:flex;align-items:center;color:#fff;font:700 6.4pt Karla,sans-serif;letter-spacing:.12em;text-transform:uppercase}
 .reg span{writing-mode:vertical-rl;white-space:nowrap}
-.reg.r{right:-2.4mm;border-radius:1.6mm 0 0 1.6mm;padding-right:2.4mm}.reg.l{left:-2.4mm;border-radius:0 1.6mm 1.6mm 0;padding-left:2.4mm}.reg.l span{transform:rotate(180deg)}.page:last-of-type{page-break-after:auto}
-/* Bindungsrand (Ringbindung): rechte Seiten innen links, linke Seiten innen rechts */
-.rz.su,.toc:nth-of-type(odd){padding-left:21mm}.rz.sg,.toc:nth-of-type(even){padding-right:21mm}
-.rz.sg .motiv{right:22mm}
+.reg.r{border-radius:1.6mm 0 0 1.6mm;justify-content:flex-end}.reg.l{border-radius:0 1.6mm 1.6mm 0;justify-content:flex-start}.reg.l span{writing-mode:sideways-lr}.page:last-of-type{page-break-after:auto}
 .titel{background:#fbf5ea;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3a2e26}
 .titel .kranz{display:grid;grid-template-columns:repeat(4,16mm);gap:3mm 5mm;margin-bottom:12mm;opacity:.85}
 .titel .kranz svg{width:16mm;height:16mm}
@@ -91,7 +129,21 @@ BUCH_CSS = """
 .fotos.viele{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;gap:2.5mm 3mm}.fotos.viele figure:first-child{grid-row:span 2}
 .fotos.viele figure{padding:1.2mm 1.2mm 3.5mm;min-height:0}.fotos.viele figure:first-child img{aspect-ratio:3/4}.fotos.viele figure:not(:first-child) img{aspect-ratio:1}
 .page.landhaus .widm{font:500 13pt/1.22 Caveat,cursive;color:#3a2e26;background:#f4e2d2;padding:3mm 4mm;transform:rotate(-.8deg);margin-top:4mm}
+.fotos figure.fehlt div{height:100%;aspect-ratio:4/5;background:#efe3d3;display:flex;align-items:center;justify-content:center;text-align:center;font:700 9pt Karla,sans-serif;color:#b8653f}
+.fotos figure.fehlt small{font-weight:400;font-size:6.5pt}
+.platzhalter{background:#fbf4ec;display:flex;align-items:center;justify-content:center;text-align:center;font:11pt/1.6 Karla,sans-serif;color:#b8653f;border:2mm dashed #b8653f}
 .landhaus .fort{font:500 12pt Caveat,cursive;color:#7d6b5c}
+"""
+
+DRUCK_CSS = """
+.landhaus,.toc,.titel,.hinweis,.page.landhaus .widm{color:#000}
+.landhaus h1,.titel h1,.toc h1,.trenn h1,.hinweis h1{font-family:FrauncesDisplay,Fraunces,serif}
+.titel .kranz{opacity:1}
+.trenn .nr{color:color-mix(in srgb,#fff 69%,var(--bg))}
+.trenn .k,.trenn li span{opacity:1;color:color-mix(in srgb,#fff 80%,var(--bg))}
+.trenn .spruch{opacity:1;color:color-mix(in srgb,#fff 90%,var(--bg))}
+.trenn li{border-top-color:color-mix(in srgb,#fff 38%,var(--bg))}.trenn li:last-child{border-bottom-color:color-mix(in srgb,#fff 38%,var(--bg))}
+.fotos figure{box-shadow:0 .35mm 0 #d9cdbd}
 """
 
 FIT_JS = """<script>
@@ -111,7 +163,7 @@ document.fonts.ready.then(()=>{splitToc();for(const pg of document.querySelector
  const fo=pg.querySelector('.fotos');if(fo){let fh=42;while(low()>limit&&fh>32){fh-=2;fo.style.setProperty('--fh',fh+'mm');}}
  while(low()>limit&&fs>9){fs-=.3;pg.style.fontSize=fs+'px';}
  if(fs<11)console.log("ZU LANG klein "+pg.dataset.id+" "+fs.toFixed(1));if(low()>limit){pg.classList.add('zu-lang');console.log('ZU LANG '+pg.dataset.id);}}
- for(const pg of document.querySelectorAll(".page"))pg.style.boxShadow="0 0 0 2.4mm "+getComputedStyle(pg).backgroundColor;
+ for(const pg of document.querySelectorAll(".page"))pg.style.boxShadow="0 0 0 "+BB+"mm "+getComputedStyle(pg).backgroundColor;
  document.body.dataset.fertig=1;});
 </script>"""
 
@@ -144,6 +196,9 @@ def build(out, toc_pages=2, nur=None):
                     plan.append(("rz", a, nr)); plan.append(("rz", b, nr + 1)); nr += 2
                 else:
                     plan.append(("rz", r, nr)); nr += 1
+        if o == FREUNDE:  # noch fehlende Freundes-Seiten freihalten, damit Seitenzahl und Umschlag schon stimmen
+            for _ in range(FREUNDE_ERWARTET - len({r.get("freund") for r in by.get(FREUNDE, [])})):
+                plan.append(("platzhalter", None, nr)); nr += 1
 
     css_parts, pages = [], []
     pages.append(f'''<section class="page titel"><div class="kranz">{"".join(motiv(k) for k in ["Pfanne & Co","Suppen","Pasta","Fisch","Salate, Dips & Saucen","Kuchen & Backen","Desserts","Getränke"])}</div>
@@ -173,22 +228,27 @@ def build(out, toc_pages=2, nur=None):
     for typ, x, n in plan:
         if typ == "leer":
             pages.append('<section class="page leer"></section>')
+        elif typ == "platzhalter":
+            pages.append(f'<section data-ober="{e(FREUNDE)}" data-platzhalter="1" class="page platzhalter"><div><b>PLATZHALTER</b><br>'
+                         f'Hier kommt noch das Rezept einer weiteren Person.<br>Vor dem Druck ersetzen!</div><div class="nr">{n}</div></section>')
         elif typ == "trenn":
             o, farbe, kaps, spruch = x
             li = "".join(f'<li><div class="mv">{motiv(k)}</div>{e(k)}<span>{len(by.get(k, []))} Rezepte</span></li>' for k in kaps) if len(kaps) > 1 else ""
             if o == FREUNDE:
                 li = "".join(f'<li>{e(r.get("freund", ""))}<span>{seiten_nr[r["id"]]}</span></li>'
                              for r in by.get(FREUNDE, []) if r.get("reihenfolge", 1) == 1)
-            pages.append(f'<section data-ober="{e(o)}" class="page trenn" style="background:{farbe}"><div class="k">Kapitel {[a[0] for a in OBER].index(o) + 1}</div><h1>{e(o)}</h1><div class="spruch">{e(spruch)}</div><ul>{li}</ul><div class="nr">{n}</div></section>')
+            pages.append(f'<section data-ober="{e(o)}" class="page trenn" style="background:{farbe};--bg:{farbe}"><div class="k">Kapitel {[a[0] for a in OBER].index(o) + 1}</div><h1>{e(o)}</h1><div class="spruch">{e(spruch)}</div><ul>{li}</ul><div class="nr">{n}</div></section>')
         else:
             r = x; sel = f'.s{n}'
             c, t = themen.css(r["kapitel"], sel); css_parts.append(c)
             p = d.page(r, n, "landhaus").replace('<section class="page landhaus', f'<section data-ober="{e(r["oberkapitel"])}" data-id="{r["id"]}" class="page rz {"su" if n % 2 else "sg"} landhaus s{n}', 1)
             if r.get("freund"):
                 p = p.replace('</h1>', f'</h1><div class="von">von {e(r["freund"])}</div>', 1)
-                fotos = [f for f in r.get("fotos", []) if os.path.exists(os.path.join(FOTOS, f))]
+                fotos = r.get("fotos", [])
                 if fotos:  # Fotos stehen rechts neben Titel und Untertitel (statt des Kapitel-Motivs)
-                    figs = "".join(f'<figure><img src="file://{os.path.join(FOTOS, f)}"></figure>' for f in fotos)
+                    # fehlt ein Foto noch (z. B. Beppis Personenfoto), hält ein beschrifteter Rahmen den Platz frei
+                    figs = "".join(f'<figure><img src="file://{os.path.join(FOTOS, f)}"></figure>' if os.path.exists(os.path.join(FOTOS, f))
+                                   else f'<figure class="fehlt" data-platzhalter="1"><div>Foto folgt<br><small>{e(f)}</small></div></figure>' for f in fotos)
                     p = p.replace('<h1>', '<div class="kopf"><div class="kt"><h1>', 1)
                     p = p.replace('<div class="cols">', f'</div><div class="fotos{" viele" if len(fotos) > 2 else " eins" if len(fotos) == 1 else ""}">{figs}</div></div><div class="cols">', 1)
                     p = p.replace('class="page rz', 'class="page mitfotos rz', 1)
@@ -203,7 +263,7 @@ def build(out, toc_pages=2, nur=None):
                 p = p.replace('<ol class="steps">', f'<ol class="steps" style="counter-reset:s {r["_start"]}">', 1)
                 p = p.replace('<div class="meta">', '<div class="fort">Fortsetzung</div><div class="meta" style="display:none">', 1)
             alle = [k for _, _, ks, _ in OBER for k in ks]; i = alle.index(r["kapitel"])
-            top = 9.6 + i * (218.4 / len(alle)) + .4
+            top = 8 + i * (BASIS_H - 32) / (len(alle) - 1)  # Reiter 16 mm hoch, oben/unten mind. 8 mm (9 mm effektiv) Abstand
             farbe = themen.THEMEN.get(r["kapitel"], themen.STANDARD)["a"]
             seite = "r" if n % 2 else "l"
             p = p.replace('<div class="kap">', f'<div class="reg {seite}" style="top:{top:.1f}mm;background:{farbe}"><span>{REGISTER.get(r["kapitel"], r["kapitel"])}</span></div><div class="kap">', 1)
@@ -212,8 +272,10 @@ def build(out, toc_pages=2, nur=None):
     if nur:  # nur ein Überkapitel (Trennseite + Rezepte) zur Durchsicht
         pages = [p for p in pages if f'data-ober="{e(nur)}"' in p]
     name, font, css = d.STYLES["landhaus"]
-    doc = (f'<!doctype html><html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="{font}">'
-           f'<style>{d.COMMON}{css}{BUCH_CSS}{"".join(css_parts)}</style></head><body>{"".join(pages)}{FIT_JS}</body></html>')
+    doc = (f'<!doctype html><html lang="de"><head><meta charset="utf-8">'
+           f'<style>{schriften_css()}{d.COMMON}{css}{BUCH_CSS}{format_css()}{"".join(css_parts)}{DRUCK_CSS}</style></head>'
+           f'<body>{"".join(pages)}<script>const BB={BB:.4f}</script>{FIT_JS}</body></html>')
+    doc = doc.replace("😊", "☺")  # Druck: einfarbiges Smiley statt Farb-Emoji
     open(out, "w", encoding="utf-8").write(doc)
     print(out, len(pages), "Seiten")
 

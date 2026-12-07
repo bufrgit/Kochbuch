@@ -1,0 +1,71 @@
+"""Umschlag (Blurb Hardcover ImageWrap, Standard Hochformat 20 x 25 cm) als einseitiges PDF: Rückseite | Rücken | Vorderseite.
+
+    python3 werkzeuge/umschlag.py <umschlag-rgb.pdf> [vorschau.png]
+
+Die Maße kommen aus dem Blurb-Rechner (booksize_calculator) für Format, Einband, Papier und Seitenzahl und stehen unten
+in MASSE. Ändert sich die Seitenzahl oder das Papier, dort die neuen Werte eintragen und neu erzeugen.
+Danach: python3 werkzeuge/druck.py umschlag <umschlag-rgb.pdf> <umschlag.pdf> <beschnitt_mm>
+"""
+import os, subprocess, sys, html
+import kochbuch as kb, themen
+
+e = html.escape
+# Gesamtgröße des Umschlag-PDFs, Rückenbreite und umlaufender Einschlag (wird um die Pappe geschlagen) in mm.
+MASSE = dict(breite=470.0, hoehe=296.0, ruecken=19.0, einschlag=19.0, quelle="SCHÄTZUNG – Werte aus dem Blurb-Rechner fehlen noch")
+ABSTAND = 25.4  # Blurb: wichtige Inhalte bei ImageWrap mindestens 1 in (2,54 cm) von den Außenkanten fernhalten
+
+PAPIER = "#fbf5ea"; TERRA = "#b4572a"
+
+
+def html_doc(m):
+    W, H, R, E = m["breite"], m["hoehe"], m["ruecken"], m["einschlag"]
+    panel = (W - R) / 2                         # Rückseite bzw. Vorderseite inkl. Einschlag
+    vorne_x0 = panel + R                        # linke Kante der Vorderseite
+    sicht = panel - E                           # sichtbare Breite einer Deckelseite
+    kranz = "".join(kb.motiv(k) for k in ["Pfanne & Co", "Suppen", "Pasta", "Fisch", "Salate, Dips & Saucen", "Kuchen & Backen", "Desserts", "Getränke"])
+    herzen = themen.THEMEN["Rezepte von Freunden"]["motiv"]
+    css = f"""{kb.schriften_css()}
+@page{{size:{W}mm {H}mm;margin:0}}*{{box-sizing:border-box}}html,body{{margin:0}}
+.u{{position:relative;width:{W}mm;height:{H}mm;background:{PAPIER};overflow:hidden;color:#000}}
+.feld{{position:absolute;top:{E}mm;height:{H - 2 * E}mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}}
+.vorne{{left:{vorne_x0}mm;width:{sicht}mm}}
+.hinten{{left:{E}mm;width:{sicht}mm}}
+.ruecken{{position:absolute;top:0;left:{panel}mm;width:{R}mm;height:{H}mm;background:{TERRA};display:flex;align-items:center;justify-content:center}}
+.ruecken span{{writing-mode:vertical-rl;white-space:nowrap;color:#fff;font:600 {min(13, R / 19 * 13):.1f}pt FrauncesDisplay,serif;letter-spacing:.04em}}
+.kranz{{display:grid;grid-template-columns:repeat(4,19mm);gap:4mm 6mm;margin-bottom:14mm}}.kranz svg{{width:19mm;height:19mm}}
+h1{{font:600 34pt/1.05 FrauncesDisplay,serif;margin:0;max-width:150mm}}
+.ut{{font:500 20pt Caveat,cursive;color:{TERRA};margin-top:6mm}}
+.linie{{width:34mm;border-top:.3mm dashed #d9c6a8;margin:10mm auto}}
+.fuer{{font:600 8.5pt Karla,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#7d6b5c}}
+.hinten .wd{{font:500 19pt/1.35 Caveat,cursive;color:#7d6b5c;max-width:120mm;text-wrap:balance}}
+.hinten svg{{width:24mm;height:24mm;margin-top:12mm}}
+"""
+    anzahl = sum(len(v) for v in kb.rezepte().values())
+    body = f"""<div class="u">
+<div class="feld hinten"><div class="wd">Für dich – damit unsere Lieblingsrezepte nie verloren gehen.</div>{herzen}</div>
+<div class="ruecken"><span>{e(kb.TITEL)}</span></div>
+<div class="feld vorne"><div class="kranz">{kranz}</div><h1>{e(kb.TITEL)}</h1><div class="ut">{e(kb.UNTERTITEL)}</div>
+<div class="linie"></div><div class="fuer">{anzahl} Rezepte</div></div>
+</div><script>document.fonts.ready.then(()=>document.body.dataset.fertig=1)</script>"""
+    return f'<!doctype html><html lang="de"><head><meta charset="utf-8"><style>{css}</style></head><body>{body}</body></html>'
+
+
+RENDER = r"""
+const {chromium} = require('playwright');
+(async () => {
+  const [src, pdf, png] = process.argv.slice(2);
+  const b = await chromium.launch(); const p = await b.newPage();
+  await p.goto('file://' + src); await p.waitForSelector('body[data-fertig]', {state: 'attached'});
+  await p.pdf({path: pdf, preferCSSPageSize: true, printBackground: true});
+  if (png) { await p.setViewportSize({width: 1800, height: 1200}); await p.locator('.u').screenshot({path: png}); }
+  await b.close();
+})();
+"""
+
+if __name__ == "__main__":
+    out = sys.argv[1]; png = sys.argv[2] if len(sys.argv) > 2 else ""
+    src = os.path.join(kb.ROOT, "design", "umschlag.html")
+    open(src, "w", encoding="utf-8").write(html_doc(MASSE))
+    js = os.path.join(kb.ROOT, "design", "umschlag_render.js"); open(js, "w").write(RENDER)
+    subprocess.run(["node", js, src, out, png], check=True, cwd=kb.ROOT)
+    print("Umschlag", MASSE)
