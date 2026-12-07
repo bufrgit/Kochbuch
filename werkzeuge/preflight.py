@@ -9,7 +9,7 @@ import collections, re, subprocess, sys
 import pikepdf, fitz  # pikepdf: Struktur; PyMuPDF (fitz): Textpositionen und Rendering
 
 PT = 72 / 25.4
-ENDFORMAT = (203.2, 254.0); BESCHNITT = 3.175; SICHER = 6.35  # Blurb: 1/4 in Sicherheitsabstand
+ENDFORMAT = (203.2, 254.0); BESCHNITT = 3.175; SICHER = 6.35; BUNDSTEG = 12.7  # Blurb: 0,635 cm außen, 1,27 cm am Bund
 erg = []
 
 
@@ -128,22 +128,7 @@ def pruefe_innen(pfad):
     if pdf.is_encrypted: melde("FEHLER", "Passwort", "PDF ist verschlüsselt")
     else: melde("OK", "Passwort", "kein Passwort, keine Verschlüsselung")
     _gemeinsam(pdf, doc, pfad)
-    # --- Sicherheitsabstand: Text mindestens 6,35 mm innerhalb des Endformats
-    eng = []
-    for i, page in enumerate(doc):
-        tb = [float(x) for x in pdf.pages[i].obj["/TrimBox"]]
-        h = float(pdf.pages[i].mediabox[3])
-        x0, y0, x1, y1 = tb[0], h - tb[3], tb[2], h - tb[1]  # in fitz-Koordinaten (y nach unten)
-        for b in page.get_text("dict")["blocks"]:
-            for l in b.get("lines", []):
-                for s in l["spans"]:
-                    if not s["text"].strip(): continue
-                    bx = s["bbox"]
-                    # Glyphen-Kasten etwas einziehen (Zeilenhöhe > sichtbare Schrift)
-                    d = min(bx[0] - x0, x1 - bx[2], bx[1] - y0 + s["size"] * .15, y1 - bx[3] + s["size"] * .15) / PT
-                    if d < SICHER: eng.append((i + 1, round(d, 1), s["text"][:30]))
-    (melde("OK", "Sicherheitsabstand", f"sämtlicher Text ≥ {SICHER} mm vom Beschnittrand") if not eng
-     else melde("FEHLER", "Sicherheitsabstand", f"{len(eng)} Textstellen zu nah am Rand, z. B. {eng[:5]}"))
+    _sicherheit(pdf, doc, bund=True)
     # --- Beschnitt: Seitenhintergründe reichen bis an den Rand der Beschnittzugabe (kein weißer Blitzer)
     weiss = []
     for i, page in enumerate(doc):
@@ -159,6 +144,33 @@ def pruefe_innen(pfad):
     (melde("WARNUNG", "Platzhalter", f"noch Platzhalter auf Seite(n) {platz} – vor dem Hochladen ersetzen") if platz
      else melde("OK", "Platzhalter", "keine Platzhalter mehr"))
     return erg
+
+
+def _sicherheit(pdf, doc, bund):
+    """Text mind. 6,35 mm innerhalb der Beschnittlinie, im Innenteil am Bund mind. 12,7 mm."""
+    eng = []; minimum = 999
+    for i, page in enumerate(doc):
+        tb = [float(x) for x in pdf.pages[i].obj["/TrimBox"]]
+        h = float(pdf.pages[i].mediabox[3])
+        x0, y0, x1, y1 = tb[0], h - tb[3], tb[2], h - tb[1]  # in fitz-Koordinaten (y nach unten)
+        for b in page.get_text("dict")["blocks"]:
+            for l in b.get("lines", []):
+                for s in l["spans"]:
+                    if not s["text"].strip(): continue
+                    bx = s["bbox"]; pad = s["size"] * .15  # Zeilenkasten ist höher als die sichtbare Schrift
+                    links, rechts = (bx[0] - x0) / PT, (x1 - bx[2]) / PT
+                    oben, unten = (bx[1] - y0 + pad) / PT, (y1 - bx[3] + pad) / PT
+                    if bund:  # rechte Seiten (ungerade): Bund links; linke Seiten: Bund rechts
+                        bundabst, aussen = (links, rechts) if i % 2 == 0 else (rechts, links)
+                        if bundabst < BUNDSTEG: eng.append((i + 1, "Bund", round(bundabst, 1), s["text"][:25]))
+                        d = min(aussen, oben, unten)
+                    else:
+                        d = min(links, rechts, oben, unten)
+                    minimum = min(minimum, d)
+                    if d < SICHER: eng.append((i + 1, "Rand", round(d, 1), s["text"][:25]))
+    if eng: melde("FEHLER", "Sicherheitsabstand", f"{len(eng)} Textstellen zu nah am Rand, z. B. {eng[:5]}")
+    else: melde("OK", "Sicherheitsabstand", f"sämtlicher Text ≥ {SICHER} mm von der Beschnittlinie" + (f" und ≥ {BUNDSTEG} mm vom Bund" if bund else "")
+                + f" (knappster Wert außen/oben/unten: {minimum:.1f} mm)")
 
 
 def _gemeinsam(pdf, doc, pfad):
@@ -223,6 +235,7 @@ def pruefe_umschlag(pfad, b, h):
     melde("OK" if ok else "FEHLER", "PDF/X", f"{info.get('/GTS_PDFXVersion')}, PDF {pdf.pdf_version}, OutputIntent {oi[0].get('/OutputConditionIdentifier') if len(oi) else None}")
     melde("FEHLER" if pdf.is_encrypted else "OK", "Passwort", "verschlüsselt" if pdf.is_encrypted else "kein Passwort")
     _gemeinsam(pdf, doc, pfad)
+    _sicherheit(pdf, doc, bund=False)
     return erg
 
 

@@ -18,7 +18,7 @@ run(os.path.join(HIER, "kochbuch.py"), f"{tmp}/innen-rgb.pdf")
 run(os.path.join(HIER, "druck.py"), "innen", f"{tmp}/innen-rgb.pdf", f"{ziel}/kochbuch-innenteil.pdf")
 m = us.MASSE
 run(os.path.join(HIER, "umschlag.py"), f"{tmp}/umschlag-rgb.pdf", f"{ziel}/umschlag-vorschau.png")
-run(os.path.join(HIER, "druck.py"), "umschlag", f"{tmp}/umschlag-rgb.pdf", f"{ziel}/kochbuch-umschlag.pdf", str(kb.BESCHNITT), str(m["breite"]), str(m["hoehe"]))
+run(os.path.join(HIER, "druck.py"), "umschlag", f"{tmp}/umschlag-rgb.pdf", f"{ziel}/kochbuch-umschlag.pdf", str(m["einschlag"]), str(m["breite"]), str(m["hoehe"]))
 with open(f"{ziel}/preflight.txt", "w", encoding="utf-8") as f:
     for args in (["innen", f"{ziel}/kochbuch-innenteil.pdf"], ["umschlag", f"{ziel}/kochbuch-umschlag.pdf", str(m["breite"]), str(m["hoehe"])]):
         r = subprocess.run([py, "-W", "ignore", os.path.join(HIER, "preflight.py"), *args], capture_output=True, text=True, cwd=kb.ROOT)
