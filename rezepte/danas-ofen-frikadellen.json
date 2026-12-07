@@ -12,11 +12,12 @@
   "aenderungen": [
     "Rezept von Dana (Link gaumenfreundin.de), im Buchstil neu formuliert",
     "Danas Tipps umgesetzt: Tomatenmark statt Ketchup, ohne Petersilie",
-    "Portionen geschätzt (Original: ca. 30 kleine Frikadellen)"
+    "Portionen geschätzt (Original: ca. 30 kleine Frikadellen)",
+    "Titel ohne Namen, weil darunter „von …“ steht (Wunsch Frederic)"
   ],
   "freigegeben": false,
   "id": "danas-ofen-frikadellen",
-  "titel": "Danas Ofen-Frikadellen",
+  "titel": "Ofen-Frikadellen",
   "freund": "Dana",
   "portionen": 4,
   "zeit": "ca. 35 Min",

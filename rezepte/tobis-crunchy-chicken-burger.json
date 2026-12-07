@@ -8,11 +8,12 @@
   "clipart": null,
   "geschaetzt": [],
   "aenderungen": [
-    "Rezept von Tobi (eigener Text), im Buchstil gestrafft"
+    "Rezept von Tobi (eigener Text), im Buchstil gestrafft",
+    "Titel ohne Namen, weil darunter „von …“ steht (Wunsch Frederic)"
   ],
   "freigegeben": false,
   "id": "tobis-crunchy-chicken-burger",
-  "titel": "Tobis Crunchy Chicken Burger",
+  "titel": "Crunchy Chicken Burger",
   "freund": "Tobi",
   "portionen": 4,
   "zeit": "ca. 40 Min",

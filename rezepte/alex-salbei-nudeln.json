@@ -11,11 +11,12 @@
   "geschaetzt": [],
   "aenderungen": [
     "Rezept von Alex (Text im Doc), im Buchstil gestrafft",
-    "Titel im Original: Vapiano-Style Salbei-Nudeln"
+    "Titel im Original: Vapiano-Style Salbei-Nudeln",
+    "Titel ohne Namen, weil darunter „von …“ steht (Wunsch Frederic)"
   ],
   "freigegeben": false,
   "id": "alex-salbei-nudeln",
-  "titel": "Alex' Salbei-Nudeln",
+  "titel": "Salbei-Nudeln",
   "freund": "Alex",
   "portionen": 2,
   "zeit": "ca. 20 Min",

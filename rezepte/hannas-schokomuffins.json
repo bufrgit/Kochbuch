@@ -9,11 +9,12 @@
   "geschaetzt": [],
   "aenderungen": [
     "Rezept von Hanna (einfachbacken.de, als Screenshots nachgereicht), im Buchstil neu formuliert",
-    "Untertitel = Hannas eigener Titel"
+    "Untertitel = Hannas eigener Titel",
+    "Titel ohne Namen, weil darunter „von …“ steht (Wunsch Frederic)"
   ],
   "freigegeben": false,
   "id": "hannas-schokomuffins",
-  "titel": "Hannas Schokomuffins",
+  "titel": "Schokomuffins",
   "freund": "Hanna",
   "reihenfolge": 2,
   "portionen": 12,
