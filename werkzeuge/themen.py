@@ -63,6 +63,9 @@ THEMEN.update({
         '<path d="M30 40 h50 q0 30 -25 34 q-25 -4 -25 -34z M55 74 v16 M42 92 h26"/><circle cx="55" cy="32" r="8"/><path d="M58 24 q4 -8 10 -8"/>'),
     "Getränke": _t("#3f86a8", "#b4572a", "#f4f7f6", "#dfecf1",
         '<path d="M32 30 h44 l-6 62 h-32z M35 52 h38"/><circle cx="80" cy="30" r="12"/><path d="M80 18 v24 M68 30 h24 M62 14 l-10 36"/>'),
+    "Rezepte von Freunden": _t("#b8653f", "#5e7d4f", "#fbf4ec", "#f4e2d2",
+        '<path d="M40 88 q-30 -22 -30 -44 q0 -16 15 -16 q11 0 15 12 q4 -12 15 -12 q15 0 15 16 q0 22 -30 44z"/>'
+        '<path d="M74 64 q-18 -13 -18 -26 q0 -10 9 -10 q7 0 9 7 q2 -7 9 -7 q9 0 9 10 q0 13 -18 26z"/>'),
 })
 
 STANDARD = dict(a="#b4572a", b="#6f7f3e", papier="#fbf5ea", zettel="#f3e6cc", motiv="", extra="")

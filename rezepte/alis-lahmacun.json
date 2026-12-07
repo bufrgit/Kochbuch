@@ -1,0 +1,119 @@
+{
+  "untertitel": "Alis türkische Pizza mit würzigem Hackfleisch",
+  "kapitel": "Rezepte von Freunden",
+  "oberkapitel": "Rezepte von Freunden",
+  "merkmale": [],
+  "notiz": null,
+  "widmung": null,
+  "clipart": null,
+  "geschaetzt": [
+    "portionen",
+    "zeit"
+  ],
+  "aenderungen": [
+    "Rezept von Jasmin (Alis Rezept, eigener Text), im Buchstil gestrafft",
+    "Portionen geschätzt"
+  ],
+  "freigegeben": false,
+  "id": "alis-lahmacun",
+  "titel": "Ali'nin Lahmacunu",
+  "freund": "Jasmin",
+  "portionen": 6,
+  "zeit": "ca. 1 ½ Std",
+  "zutaten": [
+    {
+      "menge": "",
+      "zutat": "Für den Teig:"
+    },
+    {
+      "menge": "1 kg",
+      "zutat": "Weizenmehl (Type 405)"
+    },
+    {
+      "menge": "500 ml",
+      "zutat": "lauwarmes Wasser"
+    },
+    {
+      "menge": "1 Päckchen",
+      "zutat": "Trockenhefe"
+    },
+    {
+      "menge": "2 EL",
+      "zutat": "Olivenöl"
+    },
+    {
+      "menge": "1 TL",
+      "zutat": "Salz"
+    },
+    {
+      "menge": "",
+      "zutat": "Für den Belag:"
+    },
+    {
+      "menge": "250 g",
+      "zutat": "Rinderhackfleisch"
+    },
+    {
+      "menge": "je 1",
+      "zutat": "rote und grüne Spitzpaprika"
+    },
+    {
+      "menge": "2",
+      "zutat": "mittelgroße Tomaten"
+    },
+    {
+      "menge": "1",
+      "zutat": "Zwiebel"
+    },
+    {
+      "menge": "2",
+      "zutat": "Knoblauchzehen"
+    },
+    {
+      "menge": "1 Handvoll",
+      "zutat": "Petersilie"
+    },
+    {
+      "menge": "1 EL",
+      "zutat": "Tomatenmark"
+    },
+    {
+      "menge": "1–2 TL",
+      "zutat": "Paprikamark"
+    },
+    {
+      "menge": "1 Schuss",
+      "zutat": "Olivenöl"
+    },
+    {
+      "menge": "",
+      "zutat": "Salz, Pfeffer, Paprika edelsüß"
+    },
+    {
+      "menge": "",
+      "zutat": "Chilipulver nach Geschmack"
+    },
+    {
+      "menge": "",
+      "zutat": "Zum Servieren:"
+    },
+    {
+      "menge": "",
+      "zutat": "Zitrone, Petersilie oder Salat"
+    }
+  ],
+  "schritte": [
+    "Die Hefe im lauwarmen Wasser auflösen. Mehl, Salz und Öl dazugeben und zu einem geschmeidigen Teig verkneten. Zugedeckt an einem warmen Ort etwa 60 Minuten gehen lassen, dann noch einmal kurz durchkneten.",
+    "Für den Belag Paprika, Tomaten, Zwiebel, Knoblauch und Petersilie grob schneiden und im Mixer fein zerkleinern.",
+    "Das Gemüse in eine große Schüssel geben, Hack, Tomatenmark, Paprikamark und Olivenöl dazugeben, kräftig mit Salz, Pfeffer, Paprika und nach Belieben Chili würzen und alles gut vermengen.",
+    "Den Ofen auf 250 °C vorheizen. Den Teig in Kugeln teilen, jede dünn ausrollen und gleichmäßig dünn mit der Hackmasse bestreichen.",
+    "Die Lahmacun etwa 10 Minuten backen, bis die Ränder leicht gebräunt sind.",
+    "Mit Zitronensaft beträufeln, mit Petersilie oder Salat belegen, aufrollen und genießen. Köstlich!"
+  ],
+  "fotos": [
+    "jasmin-person-1.jpg",
+    "jasmin-ali.jpg",
+    "jasmin-essen.jpg"
+  ],
+  "quelle": "Google-Doc im Drive-Ordner Freunde/Jasmin"
+}

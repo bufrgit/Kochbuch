@@ -12,9 +12,12 @@ OBER = [  # Reihenfolge, Farbe, Spruch
     ("Kleinigkeiten & Beilagen", "#5e7d4f", ["Snacks", "Salate, Dips & Saucen", "Beilagen"], "Für nebenbei und dazu"),
     ("Süßes", "#b0566a", ["Kuchen & Backen", "Desserts", "Weihnachtsbäckerei"], "Für die süßen Momente"),
     ("Getränke", "#3f86a8", ["Getränke"], "Zum Anstoßen"),
+    ("Rezepte von Freunden", "#b8653f", ["Rezepte von Freunden"], "Gekocht und geteilt von lieben Menschen"),
 ]
+FREUNDE = "Rezepte von Freunden"
+FOTOS = os.path.join(ROOT, "rezepte", "fotos")  # Fotos der Freunde; bewusst nicht im (öffentlichen) Repo, siehe .gitignore
 TOC_ZEILEN = 46
-REGISTER = {"Pfanne & Co": "Pfanne", "Herzhaft gebacken": "Gebacken", "Salate, Dips & Saucen": "Salate", "Kuchen & Backen": "Kuchen", "Weihnachtsbäckerei": "Advent"}
+REGISTER = {"Pfanne & Co": "Pfanne", "Herzhaft gebacken": "Gebacken", "Salate, Dips & Saucen": "Salate", "Kuchen & Backen": "Kuchen", "Weihnachtsbäckerei": "Advent", FREUNDE: "Freunde"}
 ZWEISEITIG = {"gebratene-nudeln-mit-knusprigem-haehnchen": (4, "Ausbackteig:"), "apfel-pudding-kuchen-mit-streuseln": (4, "Für die Streusel:")}  # Einträge pro Inhaltsverzeichnis-Seite (2 Spalten)
 
 
@@ -24,7 +27,7 @@ def rezepte():
     for r in alle:
         by.setdefault(r["kapitel"], []).append(r)
     for k in by:
-        by[k].sort(key=lambda r: r["titel"].lower())
+        by[k].sort(key=lambda r: (r.get("freund", r["titel"]).lower(), r.get("reihenfolge", 0), r["titel"].lower()))
     return by
 
 
@@ -41,8 +44,8 @@ BUCH_CSS = """
 .reg span{writing-mode:vertical-rl;white-space:nowrap}
 .reg.r{right:-2.4mm;border-radius:1.6mm 0 0 1.6mm;padding-right:2.4mm}.reg.l{left:-2.4mm;border-radius:0 1.6mm 1.6mm 0;padding-left:2.4mm}.reg.l span{transform:rotate(180deg)}.page:last-of-type{page-break-after:auto}
 /* Bindungsrand (Ringbindung): rechte Seiten innen links, linke Seiten innen rechts */
-.rz:nth-of-type(odd),.toc:nth-of-type(odd){padding-left:21mm}.rz:nth-of-type(even),.toc:nth-of-type(even){padding-right:21mm}
-.rz:nth-of-type(even) .motiv{right:22mm}
+.rz.su,.toc:nth-of-type(odd){padding-left:21mm}.rz.sg,.toc:nth-of-type(even){padding-right:21mm}
+.rz.sg .motiv{right:22mm}
 .titel{background:#fbf5ea;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3a2e26}
 .titel .kranz{display:grid;grid-template-columns:repeat(4,16mm);gap:3mm 5mm;margin-bottom:12mm;opacity:.85}
 .titel .kranz svg{width:16mm;height:16mm}
@@ -76,11 +79,23 @@ BUCH_CSS = """
 .hinweis h1{font:600 18pt Fraunces,serif;margin-bottom:10mm}.hinweis svg{width:30mm;height:30mm;margin-bottom:8mm}
 .hinweis.kombi{padding-top:24mm}.hinweis .wd{font:500 16pt/1.35 Caveat,cursive;color:#7d6b5c;margin:0 0 22mm}.hinweis.kombi h1{font-size:13pt;margin-bottom:6mm}.hinweis.kombi svg{width:22mm;height:22mm;margin-bottom:5mm}.hinweis.kombi p:not(.wd):not(.hand){font-size:9pt}
 .hinweis .hand{font:500 17pt Caveat,cursive;color:#b4572a;margin-top:8mm}
+/* Rezepte von Freunden: Fotostreifen (Polaroids), "von …" und Widmung in Handschrift */
+.von{font:700 15pt Caveat,cursive;color:#b8653f;margin-top:.5mm}
+.kopf{display:flex;gap:5mm;align-items:center}.kopf .kt{flex:1;min-width:0}.page.landhaus .kopf h1{padding-right:0;font-size:21pt}
+.mitfotos .motiv{display:none}
+.fotos{display:flex;gap:3mm;height:var(--fh,42mm);margin:1mm 0 0;flex:none}
+.fotos figure{margin:0;height:100%;background:#fff;padding:1.4mm 1.4mm 4.5mm;box-shadow:0 .4mm 1.2mm #0000002e}
+.fotos figure:nth-child(odd){transform:rotate(-1.6deg)}.fotos figure:nth-child(even){transform:rotate(1.4deg)}
+.fotos img{height:100%;width:auto;aspect-ratio:4/5;object-fit:cover;display:block}
+.fotos.eins img{aspect-ratio:auto}
+.fotos.viele{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;gap:2.5mm 3mm}.fotos.viele figure:first-child{grid-row:span 2}
+.fotos.viele figure{padding:1.2mm 1.2mm 3.5mm;min-height:0}.fotos.viele figure:first-child img{aspect-ratio:3/4}.fotos.viele figure:not(:first-child) img{aspect-ratio:1}
+.page.landhaus .widm{font:500 13pt/1.22 Caveat,cursive;color:#3a2e26;background:#f4e2d2;padding:3mm 4mm;transform:rotate(-.8deg);margin-top:4mm}
 .landhaus .fort{font:500 12pt Caveat,cursive;color:#7d6b5c}
 """
 
 FIT_JS = """<script>
-function splitToc(){let pg=document.querySelector('.toc'),n=1;
+function splitToc(){let pg=document.querySelector('.toc'),n=1;if(!pg){console.log('TOC 0');return;}
  for(;;){const sp=pg.querySelector('.sp'),r=sp.getBoundingClientRect(),kids=[...sp.children];
   const i=kids.findIndex(k=>k.getBoundingClientRect().left>=r.right-2);if(i<0)break;
   const np=pg.cloneNode(false);np.innerHTML='<div class="sp"></div><div class="nr">'+(3+n)+'</div>';pg.after(np);
@@ -88,10 +103,12 @@ function splitToc(){let pg=document.querySelector('.toc'),n=1;
  console.log('TOC '+n);}
 document.fonts.ready.then(()=>{splitToc();for(const pg of document.querySelectorAll('.page.rz')){
  const L=pg.querySelector('.left'),R=pg.querySelector('.right'),q=pg.querySelector('.qr');
- if(q)(R.scrollHeight<L.scrollHeight?R:L).appendChild(q);
+ const unten=c=>c.lastElementChild?c.lastElementChild.getBoundingClientRect().bottom:0;
+ if(q)(pg.classList.contains('mitfotos')?(unten(R)<unten(L)?R:L):(R.scrollHeight<L.scrollHeight?R:L)).appendChild(q);
  const limit=pg.getBoundingClientRect().bottom-pg.querySelector('.nr').offsetHeight-28;
  let fs=parseFloat(getComputedStyle(pg).fontSize);
  const low=()=>Math.max(L.getBoundingClientRect().bottom,R.getBoundingClientRect().bottom);
+ const fo=pg.querySelector('.fotos');if(fo){let fh=42;while(low()>limit&&fh>32){fh-=2;fo.style.setProperty('--fh',fh+'mm');}}
  while(low()>limit&&fs>9){fs-=.3;pg.style.fontSize=fs+'px';}
  if(fs<11)console.log("ZU LANG klein "+pg.dataset.id+" "+fs.toFixed(1));if(low()>limit){pg.classList.add('zu-lang');console.log('ZU LANG '+pg.dataset.id);}}
  for(const pg of document.querySelectorAll(".page"))pg.style.boxShadow="0 0 0 2.4mm "+getComputedStyle(pg).backgroundColor;
@@ -99,7 +116,7 @@ document.fonts.ready.then(()=>{splitToc();for(const pg of document.querySelector
 </script>"""
 
 
-def build(out, toc_pages=2):
+def build(out, toc_pages=2, nur=None):
     by = rezepte()
     # Seitenplan: 1 Titel, 2 Widmung, dann Inhaltsverzeichnis, dann je Überkapitel Trennseite + Rezepte
     toc_items = []
@@ -159,11 +176,24 @@ def build(out, toc_pages=2):
         elif typ == "trenn":
             o, farbe, kaps, spruch = x
             li = "".join(f'<li><div class="mv">{motiv(k)}</div>{e(k)}<span>{len(by.get(k, []))} Rezepte</span></li>' for k in kaps) if len(kaps) > 1 else ""
-            pages.append(f'<section class="page trenn" style="background:{farbe}"><div class="k">Kapitel {[a[0] for a in OBER].index(o) + 1}</div><h1>{e(o)}</h1><div class="spruch">{e(spruch)}</div><ul>{li}</ul><div class="nr">{n}</div></section>')
+            if o == FREUNDE:
+                li = "".join(f'<li>{e(r.get("freund", ""))}<span>{seiten_nr[r["id"]]}</span></li>'
+                             for r in by.get(FREUNDE, []) if r.get("reihenfolge", 1) == 1 or "reihenfolge" not in r)
+            pages.append(f'<section data-ober="{e(o)}" class="page trenn" style="background:{farbe}"><div class="k">Kapitel {[a[0] for a in OBER].index(o) + 1}</div><h1>{e(o)}</h1><div class="spruch">{e(spruch)}</div><ul>{li}</ul><div class="nr">{n}</div></section>')
         else:
             r = x; sel = f'.s{n}'
             c, t = themen.css(r["kapitel"], sel); css_parts.append(c)
-            p = d.page(r, n, "landhaus").replace('<section class="page landhaus', f'<section data-id="{r["id"]}" class="page rz landhaus s{n}', 1)
+            p = d.page(r, n, "landhaus").replace('<section class="page landhaus', f'<section data-ober="{e(r["oberkapitel"])}" data-id="{r["id"]}" class="page rz {"su" if n % 2 else "sg"} landhaus s{n}', 1)
+            if r.get("freund"):
+                p = p.replace('</h1>', f'</h1><div class="von">von {e(r["freund"])}</div>', 1)
+                fotos = [f for f in r.get("fotos", []) if os.path.exists(os.path.join(FOTOS, f))]
+                if fotos:  # Fotos stehen rechts neben Titel und Untertitel (statt des Kapitel-Motivs)
+                    figs = "".join(f'<figure><img src="file://{os.path.join(FOTOS, f)}"></figure>' for f in fotos)
+                    p = p.replace('<h1>', '<div class="kopf"><div class="kt"><h1>', 1)
+                    p = p.replace('<div class="cols">', f'</div><div class="fotos{" viele" if len(fotos) > 2 else " eins" if len(fotos) == 1 else ""}">{figs}</div></div><div class="cols">', 1)
+                    p = p.replace('class="page rz', 'class="page mitfotos rz', 1)
+                if r.get("widmung"):
+                    p = p.replace('</ol>', f'</ol><div class="widm">{e(r["widmung"])}</div>', 1)
             kap = e(r["kapitel"]) if r["kapitel"] == r["oberkapitel"] else f'<span class="ok">{e(r["oberkapitel"])} · </span>{e(r["kapitel"])}'
             p = p.replace(f'<div class="kap">{e(r["kapitel"])}</div>', t["motiv"] + f'<div class="kap">{kap}</div>', 1)
             if r.get("_ohne_qr"):
@@ -179,6 +209,8 @@ def build(out, toc_pages=2):
             p = p.replace('<div class="kap">', f'<div class="reg {seite}" style="top:{top:.1f}mm;background:{farbe}"><span>{REGISTER.get(r["kapitel"], r["kapitel"])}</span></div><div class="kap">', 1)
             pages.append(p)
 
+    if nur:  # nur ein Überkapitel (Trennseite + Rezepte) zur Durchsicht
+        pages = [p for p in pages if f'data-ober="{e(nur)}"' in p]
     name, font, css = d.STYLES["landhaus"]
     doc = (f'<!doctype html><html lang="de"><head><meta charset="utf-8"><link rel="stylesheet" href="{font}">'
            f'<style>{d.COMMON}{css}{BUCH_CSS}{"".join(css_parts)}</style></head><body>{"".join(pages)}{FIT_JS}</body></html>')
@@ -189,11 +221,20 @@ def build(out, toc_pages=2):
 if __name__ == "__main__":
     import sys, subprocess
     out = f"{ROOT}/design/buch.html"; pdf = sys.argv[1] if len(sys.argv) > 1 else f"{ROOT}/design/buch.pdf"
+    nur = None
+    if "--nur" in sys.argv:  # z. B.: python3 werkzeuge/kochbuch.py freunde.pdf --nur "Rezepte von Freunden"
+        i = sys.argv.index("--nur"); nur = sys.argv[i + 1]; del sys.argv[i:i + 2]
+        pdf = sys.argv[1] if len(sys.argv) > 1 else f"{ROOT}/design/kapitel.pdf"
+    ganz = f"{ROOT}/design/buch.pdf" if nur else pdf  # Seitenzahlen kommen immer aus dem ganzen Buch
     n = 2
     for _ in range(3):
         build(out, n)
-        res = subprocess.run(["node", f"{ROOT}/werkzeuge/render_buch.js", out, pdf], capture_output=True, text=True)
+        res = subprocess.run(["node", f"{ROOT}/werkzeuge/render_buch.js", out, ganz], capture_output=True, text=True)
         print(res.stdout.strip(), res.stderr.strip()[-500:])
         got = int(next(l for l in res.stdout.splitlines() if l.startswith("TOC")).split()[1])
         if got == n: break
         n = got
+    if nur:
+        build(out, n, nur)
+        res = subprocess.run(["node", f"{ROOT}/werkzeuge/render_buch.js", out, pdf], capture_output=True, text=True)
+        print(res.stdout.strip(), res.stderr.strip()[-500:])

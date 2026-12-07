@@ -1,0 +1,103 @@
+{
+  "untertitel": "Knuspriger Wrap aus Kartoffelscheiben und Käse",
+  "kapitel": "Rezepte von Freunden",
+  "oberkapitel": "Rezepte von Freunden",
+  "merkmale": [],
+  "notiz": "Julias Tipp: Das Dressing ruhig pi mal Daumen anrühren, für mehr Leute einfach mehr. Belegt wird, wonach einem gerade ist.",
+  "widmung": null,
+  "clipart": null,
+  "geschaetzt": [
+    "portionen",
+    "Menge Kartoffeln",
+    "Menge Käse"
+  ],
+  "aenderungen": [
+    "Rezept von Julia (eigener Text), im Buchstil gestrafft",
+    "Mengen für Kartoffeln und Käse sowie Portionen geschätzt"
+  ],
+  "freigegeben": false,
+  "id": "julias-kartoffel-wrap-deluxe",
+  "titel": "Julias Kartoffel-Wrap Deluxe",
+  "freund": "Julia",
+  "portionen": 2,
+  "zeit": "ca. 40 Min",
+  "zutaten": [
+    {
+      "menge": "",
+      "zutat": "Für die Wraps:"
+    },
+    {
+      "menge": "ca. 4",
+      "zutat": "große festkochende Kartoffeln"
+    },
+    {
+      "menge": "",
+      "zutat": "etwas Öl"
+    },
+    {
+      "menge": "ca. 100 g",
+      "zutat": "Käse, gerieben oder gehobelt"
+    },
+    {
+      "menge": "",
+      "zutat": "Für das Dressing:"
+    },
+    {
+      "menge": "80 g",
+      "zutat": "Crème fraîche"
+    },
+    {
+      "menge": "25 g",
+      "zutat": "Parmesan, gerieben"
+    },
+    {
+      "menge": "1 EL",
+      "zutat": "Zitronensaft"
+    },
+    {
+      "menge": "1 TL",
+      "zutat": "Honig"
+    },
+    {
+      "menge": "",
+      "zutat": "Salz und Pfeffer"
+    },
+    {
+      "menge": "",
+      "zutat": "Zum Belegen (nach Lust):"
+    },
+    {
+      "menge": "",
+      "zutat": "Rucola oder Salat"
+    },
+    {
+      "menge": "",
+      "zutat": "Gurke"
+    },
+    {
+      "menge": "",
+      "zutat": "Tomate"
+    },
+    {
+      "menge": "",
+      "zutat": "Hähnchen oder Halloumi"
+    },
+    {
+      "menge": "",
+      "zutat": "Schinken"
+    }
+  ],
+  "schritte": [
+    "Den Ofen auf 200 °C Ober-/Unterhitze (180 °C Umluft) vorheizen. Die Kartoffeln schälen und in dünne Scheiben hobeln.",
+    "Ein Blech mit Backpapier auslegen und dünn mit Öl bepinseln. Die Kartoffelscheiben wie Dachziegel überlappend zu zwei Rechtecken legen.",
+    "Den Käse darüberstreuen und alles etwa 20 Minuten backen.",
+    "Das Blech herausnehmen und die Kartoffelplatten wenden, sodass die Kartoffelseite oben liegt.",
+    "Für das Dressing Crème fraîche, Parmesan, Zitronensaft und Honig verrühren, mit Salz und Pfeffer abschmecken und auf die Wraps streichen.",
+    "Nach Lust belegen, aufrollen oder zusammenklappen und fertig!"
+  ],
+  "fotos": [
+    "julia-person-1.jpg",
+    "julia-person-2.jpg"
+  ],
+  "quelle": "Google-Doc im Drive-Ordner Freunde/Julia"
+}
