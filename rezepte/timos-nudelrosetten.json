@@ -1,0 +1,74 @@
+{
+  "untertitel": "Spaghetti-Carbonara-Muffins aus dem Muffinblech",
+  "kapitel": "Rezepte von Freunden",
+  "oberkapitel": "Rezepte von Freunden",
+  "merkmale": [],
+  "notiz": null,
+  "widmung": null,
+  "clipart": null,
+  "geschaetzt": [],
+  "aenderungen": [
+    "Rezept von Timo & Anni (Chefkoch-Link, als PDF nachgereicht), im Buchstil neu formuliert",
+    "Titel auf Wunsch: Timos Nudelrosetten",
+    "Erbsen-Variante aus dem Rezept übernommen (passt zum Foto)"
+  ],
+  "freigegeben": false,
+  "id": "timos-nudelrosetten",
+  "titel": "Timos Nudelrosetten",
+  "freund": "Timo & Anni",
+  "portionen": 12,
+  "einheit": "Stück",
+  "zeit": "ca. 45 Min",
+  "zutaten": [
+    {
+      "menge": "250 g",
+      "zutat": "Spaghetti"
+    },
+    {
+      "menge": "70 g",
+      "zutat": "Bacon oder Schinkenwürfel"
+    },
+    {
+      "menge": "1",
+      "zutat": "Schalotte"
+    },
+    {
+      "menge": "100 g",
+      "zutat": "italienischer Hartkäse, z. B. Parmesan"
+    },
+    {
+      "menge": "200 ml",
+      "zutat": "Sahne"
+    },
+    {
+      "menge": "3",
+      "zutat": "Eigelb"
+    },
+    {
+      "menge": "",
+      "zutat": "Salz und Pfeffer"
+    },
+    {
+      "menge": "",
+      "zutat": "etwas Fett für die Form"
+    },
+    {
+      "menge": "100 g",
+      "zutat": "TK-Erbsen und 1 EL Butter (nach Belieben)"
+    }
+  ],
+  "schritte": [
+    "Die Spaghetti in Salzwasser bissfest garen.",
+    "Die Schalotte fein würfeln. Den Speck in einer Pfanne bei kleiner Hitze auslassen und die Schalotte darin mitdünsten.",
+    "Die Mulden eines 12er-Muffinblechs einfetten. Die Spaghetti abgießen, mit Gabel und Löffel zu kleinen Nestern drehen und in die Mulden setzen.",
+    "Den Ofen auf 180 °C Ober-/Unterhitze (160 °C Umluft) vorheizen.",
+    "Den Käse reiben und mit Eigelb und Sahne verquirlen. Die Speckmischung unterheben und mit Salz und Pfeffer würzen. Wer mag, dünstet die Erbsen 5 Minuten in Butter an und hebt sie ebenfalls unter.",
+    "Zuerst je einen Löffel Eiermasse auf jedes Nest geben, dann den Rest gleichmäßig verteilen.",
+    "Im heißen Ofen etwa 25 Minuten goldbraun backen."
+  ],
+  "fotos": [
+    "timo-anni-person.jpg",
+    "timo-anni-essen.jpg"
+  ],
+  "quelle": "https://www.chefkoch.de/rezepte/2068801334506662/Spaghetti-Carbonara-Muffins.html (PDF im Drive-Ordner)"
+}

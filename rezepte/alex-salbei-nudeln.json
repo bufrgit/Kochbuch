@@ -1,0 +1,77 @@
+{
+  "untertitel": "Cremige Bandnudeln im Vapiano-Style",
+  "kapitel": "Rezepte von Freunden",
+  "oberkapitel": "Rezepte von Freunden",
+  "merkmale": [
+    "vegetarisch"
+  ],
+  "notiz": "Alex’ Geheimtipp: Die Butter nicht zu stark bräunen, den Salbei richtig in der Butter ausziehen lassen, den Parmesan erst bei niedriger Hitze unterrühren und nicht zu viel Sahne nehmen.",
+  "widmung": null,
+  "clipart": null,
+  "geschaetzt": [],
+  "aenderungen": [
+    "Rezept von Alex (Text im Doc), im Buchstil gestrafft",
+    "Titel im Original: Vapiano-Style Salbei-Nudeln"
+  ],
+  "freigegeben": false,
+  "id": "alex-salbei-nudeln",
+  "titel": "Alex' Salbei-Nudeln",
+  "freund": "Alex",
+  "portionen": 2,
+  "zeit": "ca. 20 Min",
+  "zutaten": [
+    {
+      "menge": "250 g",
+      "zutat": "Tagliatelle oder Bandnudeln"
+    },
+    {
+      "menge": "50 g",
+      "zutat": "Butter"
+    },
+    {
+      "menge": "1–2 EL",
+      "zutat": "Olivenöl"
+    },
+    {
+      "menge": "10–15",
+      "zutat": "frische Salbeiblätter"
+    },
+    {
+      "menge": "2",
+      "zutat": "Knoblauchzehen"
+    },
+    {
+      "menge": "150 ml",
+      "zutat": "Sahne"
+    },
+    {
+      "menge": "50 g",
+      "zutat": "Parmesan, frisch gerieben, und etwas zum Servieren"
+    },
+    {
+      "menge": "1 kleine Kelle",
+      "zutat": "Nudelwasser"
+    },
+    {
+      "menge": "",
+      "zutat": "Salz und schwarzer Pfeffer"
+    },
+    {
+      "menge": "",
+      "zutat": "etwas Zitronenabrieb (nach Belieben)"
+    }
+  ],
+  "schritte": [
+    "Die Nudeln in reichlich Salzwasser al dente kochen und dabei etwas Nudelwasser auffangen.",
+    "Butter und Olivenöl in einer großen Pfanne erhitzen. Die Salbeiblätter darin bei mittlerer Hitze kurz braten, bis sie duften und leicht knusprig sind.",
+    "Den Knoblauch fein hacken und kurz mitbraten. Die Sahne angießen und 2–3 Minuten leicht köcheln lassen.",
+    "Bei niedriger Hitze den Parmesan einrühren, einen Schuss Nudelwasser dazugeben und mit Salz und Pfeffer abschmecken.",
+    "Die Nudeln direkt in die Pfanne geben und gut durchschwenken, bis die Sauce cremig an den Nudeln haftet.",
+    "Mit Parmesan, frisch gemahlenem Pfeffer und ein paar knusprigen Salbeiblättern servieren."
+  ],
+  "fotos": [
+    "alex-person.jpg",
+    "alex-essen.jpg"
+  ],
+  "quelle": "Google-Doc im Drive-Ordner Freunde/Alex"
+}

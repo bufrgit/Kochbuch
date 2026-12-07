@@ -11,6 +11,15 @@ Jede Seite enthält die Zutaten (inkl. Übernahme in die Bring!-Einkaufsliste) u
 
 Design-Änderungen passieren nur in den Werkzeugen; die Rezepte müssen dafür nicht neu eingelesen werden.
 
+## Kapitel „Rezepte von Freunden“
+
+Ein Rezept pro Freund in `rezepte/` mit `"kapitel": "Rezepte von Freunden"` und zusätzlich `freund` (Name unter dem Titel),
+`fotos` (1–3 Dateinamen), optional `widmung` (Handschrift-Zettel) und `reihenfolge` (bei mehreren Rezepten einer Person).
+Die Fotos liegen in `rezepte/fotos/` und werden **nicht** ins (öffentliche) Repo hochgeladen; eine Kopie liegt im
+Projektordner unter `kochbuch/freunde/fotos/`. Fehlt ein Foto, wird es einfach weggelassen (z. B. Beppis Personenfoto, bis es da ist).
+
+Nur das Kapitel als PDF: `python3 werkzeuge/kochbuch.py freunde.pdf --nur "Rezepte von Freunden"`
+
 ## Webseite & Wochenplan (GitHub Pages)
 
 Bei jedem Push auf `main` baut `.github/workflows/pages.yml` die Seite neu und veröffentlicht sie unter

@@ -27,7 +27,7 @@ def zutaten(r):
     return "\n".join(out)
 
 def meta(r):
-    p = r["portionen"]; p = f"{p} Portionen" if isinstance(p, int) or (p and str(p).isdigit()) else (p or "")
+    p = r["portionen"]; p = f"{p} {r.get('einheit') or 'Portionen'}" if isinstance(p, int) or (p and str(p).isdigit()) else (p or "")
     return [x for x in [p, r.get("zeit")] + r.get("merkmale", []) if x]
 
 def page(r, nr, variant):

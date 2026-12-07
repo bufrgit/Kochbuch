@@ -1,0 +1,77 @@
+{
+  "untertitel": "Die besten Schokomuffins der Welt",
+  "kapitel": "Rezepte von Freunden",
+  "oberkapitel": "Rezepte von Freunden",
+  "merkmale": [],
+  "notiz": null,
+  "widmung": null,
+  "clipart": null,
+  "geschaetzt": [],
+  "aenderungen": [
+    "Rezept von Hanna (einfachbacken.de, als Screenshots nachgereicht), im Buchstil neu formuliert",
+    "Untertitel = Hannas eigener Titel"
+  ],
+  "freigegeben": false,
+  "id": "hannas-schokomuffins",
+  "titel": "Hannas Schokomuffins",
+  "freund": "Hanna",
+  "reihenfolge": 2,
+  "portionen": 12,
+  "einheit": "Stück",
+  "zeit": "ca. 45 Min",
+  "zutaten": [
+    {
+      "menge": "125 g",
+      "zutat": "weiche Butter"
+    },
+    {
+      "menge": "150 g",
+      "zutat": "Zucker"
+    },
+    {
+      "menge": "1 Päckchen",
+      "zutat": "Vanillezucker"
+    },
+    {
+      "menge": "2",
+      "zutat": "Eier"
+    },
+    {
+      "menge": "200 g",
+      "zutat": "Zartbitterschokolade"
+    },
+    {
+      "menge": "200 g",
+      "zutat": "Mehl"
+    },
+    {
+      "menge": "4 EL",
+      "zutat": "Backkakao"
+    },
+    {
+      "menge": "1 Prise",
+      "zutat": "Salz"
+    },
+    {
+      "menge": "2 TL",
+      "zutat": "Backpulver"
+    },
+    {
+      "menge": "175 ml",
+      "zutat": "Milch"
+    }
+  ],
+  "schritte": [
+    "Den Ofen auf 180 °C Ober-/Unterhitze (160 °C Umluft) vorheizen und die Mulden eines Muffinblechs mit Papierförmchen auslegen.",
+    "Butter mit Zucker und Vanillezucker cremig rühren, dann die Eier unterrühren.",
+    "Die Schokolade grob hacken. Mehl, Kakao, Salz und Backpulver mischen.",
+    "Die Mehlmischung mit der Milch zur Buttermasse geben und alles gut verrühren. Etwa zwei Drittel der gehackten Schokolade unterheben.",
+    "Den Teig mit einem Eisportionierer auf die Förmchen verteilen und die restliche Schokolade darüberstreuen.",
+    "Im heißen Ofen etwa 25 Minuten backen."
+  ],
+  "fotos": [
+    "hanna-muffins-person.jpg",
+    "hanna-muffins-essen.jpg"
+  ],
+  "quelle": "https://www.einfachbacken.de/rezepte/schokomuffins-saftig-schnell (Screenshots im Drive-Ordner)"
+}
