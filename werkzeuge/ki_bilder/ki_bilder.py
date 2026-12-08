@@ -19,17 +19,18 @@ sys.path.insert(0, HIER)
 from motive import MOTIVE  # noqa: E402
 
 # Gemeinsamer Bildstil: passt zum Landhaus-Design des Buchs (Creme, Terrakotta, Olivgrün, warmes Tageslicht).
-STIL = ("Appetizing home-style food photograph for a family cookbook. {motiv} "
-        "Styled in rustic cream-colored stoneware on a light oak wooden table with a natural beige linen napkin, "
-        "a few fresh ingredients casually scattered in the softly blurred background. "
+STIL = ("{vorne}Natural, appetizing food photograph for a family cookbook. {motiv} "
+        "On a light oak wooden table with a natural beige linen napkin, simple uncluttered background, "
+        "only ingredients that belong to this dish may appear as props. "
         "Soft natural window daylight from the left, warm earthy color palette of cream, terracotta and olive green, "
         "{ansicht}, shallow depth of field, realistic textures, home-cooked and inviting, not overly styled. "
         "No people, no hands, no text, no labels, no logos, no packaging.")
 ANSICHT = {
     "45": "shot from a 45-degree angle with a 50mm lens",
-    "oben": "shot from directly above as a flat lay",
+    "oben": "overhead flat lay, camera pointing straight down at 90 degrees",
     "seite": "shot at eye level from the side with a 85mm lens",
 }
+VORNE = {"oben": "Top-down overhead photo. ", "45": "", "seite": ""}
 BREITE, HOEHE = 1280, 960  # 4:3 wie der Bildrahmen im Buch (ca. 65 x 49 mm) -> rund 500 ppi, kein Hochskalieren nötig
 TESTGERICHTE = ["butter-chicken", "spaghetti-bolognese", "hokkaido-kuerbissuppe", "flammkuchen", "schwarzwaelder-kirschtorte", "kinderpunsch"]
 MODELLE = {"unet": "z_image_turbo_bf16.safetensors", "clip": "qwen_3_4b.safetensors", "vae": "ae.safetensors"}
@@ -47,7 +48,7 @@ def seed(rid):
 
 def prompt(rid):
     motiv, ansicht = MOTIVE[rid]
-    return STIL.format(motiv=motiv, ansicht=ANSICHT[ansicht])
+    return STIL.format(vorne=VORNE[ansicht], motiv=motiv, ansicht=ANSICHT[ansicht])
 
 
 def liste():

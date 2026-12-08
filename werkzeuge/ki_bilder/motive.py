@@ -7,7 +7,7 @@ Der gemeinsame Bildstil steht in ki_bilder.py (STIL), damit alle Bilder zusammen
 
 MOTIVE = {
     # --- Herzhaftes · Pfanne & Co ---
-    "butter-chicken": ("Butter chicken: tender chicken pieces in a creamy orange tomato-butter curry sauce in a shallow bowl, a cinnamon stick on the side, a swirl of cream on top, fluffy white basmati rice next to it.", "45"),
+    "butter-chicken": ("Butter chicken: tender chicken pieces in a smooth, glossy orange tomato-butter curry sauce in a rustic cream stoneware bowl, a thin natural drizzle of cream stirred into the sauce, garnished with a few coriander leaves, fluffy white basmati rice beside it.", "45"),
     "chili-con-carne": ("Chili con carne: thick ground beef chili with red kidney beans, sweet corn and tomatoes in a deep bowl, a dollop of crème fraîche and a sliced red chili on top, slices of crusty baguette beside it.", "45"),
     "erdnusshuhn-mit-reisnudeln": ("Peanut chicken stir-fry with rice noodles: chicken strips, carrot sticks, leek rings and red bell pepper in a glossy peanut-soy sauce over flat rice noodles, sprinkled with chopped roasted peanuts.", "45"),
     "frikadellen": ("German frikadellen: several golden-brown pan-fried meat patties with a crisp crust stacked on a plate, a small bowl of mustard and fresh parsley beside them.", "45"),
@@ -50,13 +50,13 @@ MOTIVE = {
     "pasta-mit-gemuese-und-hackfleisch": ("Penne with ground meat, zucchini, red bell pepper and tomatoes in a light cream cheese tomato sauce, oregano.", "45"),
     "pasta-mit-scampi-und-spinat": ("Tagliatelle with scampi, wilted spinach and cherry tomatoes in a creamy pesto sauce, grated parmesan, served from a wok.", "45"),
     "penne-mit-brokkoli-sauce": ("Penne coated in a smooth bright green creamy broccoli sauce, a few small broccoli florets on top.", "45"),
-    "spaghetti-bolognese": ("Spaghetti bolognese: a nest of spaghetti topped with a rich slow-cooked beef ragù, grated parmesan.", "45"),
+    "spaghetti-bolognese": ("Spaghetti bolognese: a twirled nest of spaghetti in a shallow cream stoneware pasta plate, topped with a smooth, finely minced, slow-cooked beef and tomato ragù sauce (fine ground meat, no chunks), freshly grated parmesan and a basil leaf.", "45"),
     "spaghetti-carbonara": ("Spaghetti carbonara: glossy creamy egg sauce, crispy pork belly cubes, black pepper and chopped parsley on top.", "45"),
     "tagliatelle-al-salmone": ("Tagliatelle al salmone: ribbon pasta with chunks of fresh salmon in a creamy tomato-white wine sauce, fresh dill and parsley, a lime wedge.", "45"),
     "tortellini-mit-gorgonzolasauce": ("Tortellini in a creamy gorgonzola cheese sauce with diced ham, black pepper.", "45"),
     # --- Herzhaft gebacken ---
     "blaetterteigtaschen-mit-hack-und-cheddar": ("Golden puff pastry turnovers filled with ground meat, leek and cheddar, egg-washed and flaky, one cut open showing the filling.", "45"),
-    "flammkuchen": ("Alsatian tarte flambée: very thin crispy rectangular crust spread with crème fraîche, topped with bacon cubes, onion rings and chives, slightly charred edges, on a wooden board.", "oben"),
+    "flammkuchen": ("Alsatian tarte flambée (Flammkuchen): a very thin, flat, crispy rectangular flatbread with blistered, slightly charred edges, thinly spread with white crème fraîche and scattered with small bacon cubes, thin onion rings and chives, lying flat on a large wooden pizza peel, no baking dish, no pie, no quiche, no raised edges.", "oben"),
     "party-pizzabroetchenhaelften": ("Party pizza rolls: halved bread rolls topped with a creamy sauce, salami, ham, pickles and onions under bubbly melted Gouda, on a baking tray.", "oben"),
     "pizzateig-mit-pizzasauce": ("Homemade pizza with a puffy golden crust, red tomato sauce with oregano and basil, melted mozzarella, on a floured wooden board.", "oben"),
     "tarte-mit-karamellisierten-zwiebeln-und-ziegenkaese": ("Savory tart with deeply caramelized onions and rounds of goat cheese in a golden crispy filo crust, a slice cut out.", "45"),
@@ -133,7 +133,7 @@ MOTIVE = {
     "schokokuchen-mit-glasur": ("Simple chocolate sheet cake with glossy dark chocolate glaze, cut into squares.", "45"),
     "schokoladenkaesekuchen": ("Chocolate cheesecake: chocolate base with a creamy lemon quark layer, decorated with chocolate shavings, a slice cut.", "45"),
     "schokoladige-toffifee-muffins": ("Chocolate muffins with a caramel hazelnut chocolate candy on top, coated with chocolate couverture.", "45"),
-    "schwarzwaelder-kirschtorte": ("Black Forest cake: chocolate sponge layers, red cherries in glaze and whipped cream, decorated with chocolate shavings, a slice cut out.", "seite"),
+    "schwarzwaelder-kirschtorte": ("Black Forest cake (Schwarzwälder Kirschtorte): a whole round layer cake on a cake stand, its sides fully covered in whipped cream and chocolate shavings, rosettes of whipped cream with a cherry on each along the top edge, one slice cut out showing dark chocolate sponge layers, sour cherries and white cream layers.", "seite"),
     # --- Desserts ---
     "kaese-sahne-dessert": ("Layered quark and cream dessert with mandarin segments and crushed butter biscuits in a glass dish.", "seite"),
     "kinderbueno-creme": ("Hazelnut chocolate cream dessert in glasses: mascarpone cream with chocolate wafer bar pieces, chocolate sauce and roasted chopped hazelnuts.", "seite"),
@@ -149,7 +149,7 @@ MOTIVE = {
     "zimtsterne": ("German cinnamon star cookies with white meringue glaze, on a plate with cinnamon sticks and star anise.", "oben"),
     # --- Getränke ---
     "altbierbowle": ("Beer punch: a glass bowl of dark amber beer with peach pieces and raspberry syrup, served in glasses.", "seite"),
-    "kinderpunsch": ("Hot children's punch: steaming deep red fruit tea punch in glass mugs with orange slices, cinnamon sticks and star anise.", "seite"),
+    "kinderpunsch": ("Hot children's punch: steaming deep red fruit tea punch in clear glass mugs with handles standing directly on the table, orange slices, cinnamon sticks and star anise in and beside the glasses, a glass jug of punch behind them.", "seite"),
     "mexikaner": ("Mexikaner shots: small shot glasses with spicy red tomato drink, a dash of pepper on top.", "seite"),
     "nimm2-schnaps": ("Fruity orange-yellow candy liqueur in small shot glasses and a glass bottle, colorful fruit hard candies beside it.", "seite"),
     "solero-schnaps": ("Creamy pale yellow passion fruit yogurt liqueur in small glasses and a bottle, a halved passion fruit beside it.", "seite"),
