@@ -147,6 +147,7 @@ DRUCK_CSS = """
 .trenn .spruch{opacity:1;color:color-mix(in srgb,#fff 90%,var(--bg))}
 .trenn li{border-top-color:color-mix(in srgb,#fff 38%,var(--bg))}.trenn li:last-child{border-bottom-color:color-mix(in srgb,#fff 38%,var(--bg))}
 .fotos figure{box-shadow:0 .35mm 0 #d9cdbd}
+.fotos.viele.quer figure:first-child img,.fotos.viele.quer figure:not(:first-child) img{aspect-ratio:4/3}
 /* Einleitung: Fotoseite links, Brief rechts */
 .einl-bild{background:#fbf5ea;position:relative}
 .einl-bild figure{position:absolute;margin:0;background:#fff;padding:2.2mm 2.2mm 9mm;box-shadow:0 .5mm 0 #d9cdbd}
@@ -179,6 +180,15 @@ document.fonts.ready.then(()=>{splitToc();for(const pg of document.querySelector
  for(const pg of document.querySelectorAll(".page"))pg.style.boxShadow="0 0 0 "+BB+"mm "+getComputedStyle(pg).backgroundColor;
  document.body.dataset.fertig=1;});
 </script>"""
+
+
+def quer(f):
+    from PIL import Image
+    pfad = os.path.join(FOTOS, f)
+    if not os.path.exists(pfad):
+        return False
+    w, h = Image.open(pfad).size
+    return w > h * 1.1
 
 
 def einleitung():
@@ -289,7 +299,10 @@ def build(out, toc_pages=2, nur=None):
                     figs = "".join(f'<figure><img src="file://{os.path.join(FOTOS, f)}"></figure>' if os.path.exists(os.path.join(FOTOS, f))
                                    else f'<figure class="fehlt" data-platzhalter="1"><div>Foto folgt<br><small>{e(f)}</small></div></figure>' for f in fotos)
                     p = p.replace('<h1>', '<div class="kopf"><div class="kt"><h1>', 1)
-                    p = p.replace('<div class="cols">', f'</div><div class="fotos{" viele" if len(fotos) > 2 else " eins" if len(fotos) == 1 else ""}">{figs}</div></div><div class="cols">', 1)
+                    art = " viele" if len(fotos) > 2 else " eins" if len(fotos) == 1 else ""
+                    if len(fotos) > 2 and all(quer(f) for f in fotos):
+                        art += " quer"  # nur Querformate (z. B. Gruppenfoto): Rahmen 4:3 statt hoch/quadratisch
+                    p = p.replace('<div class="cols">', f'</div><div class="fotos{art}">{figs}</div></div><div class="cols">', 1)
                     p = p.replace('class="page rz', 'class="page mitfotos rz', 1)
                 if r.get("widmung"):
                     p = p.replace('</ol>', f'</ol><div class="widm">{e(r["widmung"])}</div>', 1)
