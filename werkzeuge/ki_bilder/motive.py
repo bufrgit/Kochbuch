@@ -97,7 +97,7 @@ MOTIVE = {
     "kraeuter-aioli": ("Light green herb aioli with basil and parsley in a small bowl, garlic and lemon beside it.", "45"),
     "manus-schnittlauchdip": ("Creamy white sour cream dip with lots of fresh chopped chives in a bowl, potato chips beside it.", "45"),
     "mediterraner-dip": ("Mediterranean dip with sun-dried tomatoes, black olives and basil, rustic orange-red, in a bowl, olive oil drizzle, bread beside it.", "45"),
-    "melone-feta-minzsalat": ("Watermelon, feta and mint salad: neat bite-sized cubes of juicy red watermelon flesh without any rind, mixed with white feta cubes and fresh mint leaves, drizzled with honey and lime, in a shallow bowl.", "45"),
+    "melone-feta-minzsalat": ("Fruit salad of small, perfectly square, seedless bright red watermelon dice, every side cut flat and purely red like sugar cubes, all the same small size as the white feta cheese dice, mixed with chopped fresh mint, a little honey and lime juice, heaped in a deep bowl.", "45"),
     "mojo-verde": ("Canarian mojo verde: vibrant green herb sauce with coriander, parsley and green pepper in a small clay bowl, small wrinkled potatoes beside it.", "45"),
     "nacho-schichtsalat": ("Layered nacho salad in a glass bowl showing layers of ground beef, iceberg lettuce, salsa, corn, tomatoes, bell pepper and creamy dressing, topped with cheese and crumbled nachos.", "seite"),
     "nudelsalat": ("Classic German pasta salad with mayonnaise, green peas, mushrooms and sausage strips, in a bowl.", "45"),
@@ -111,7 +111,7 @@ MOTIVE = {
     "bratkartoffeln": ("German fried potatoes: crispy golden potato slices with onions and parsley in a cast-iron pan.", "45"),
     "kartoffelgratin": ("Potato gratin: thin potato slices baked in cream with a golden-brown top in an oval baking dish.", "45"),
     "kartoffelpueree": ("Creamy smooth mashed potatoes in a bowl with a melting knob of butter and a pinch of nutmeg.", "45"),
-    "ofengemuese": ("Roasted vegetables on a baking tray: bite-sized pieces of bell pepper, zucchini, carrot, red onion wedges and small potato cubes with rosemary and olive oil, caramelized edges.", "45"),
+    "ofengemuese": ("Roasted diced vegetables: a colorful mix of many small bite-sized 2 cm dice, red and yellow bell pepper squares, thin carrot coins, small zucchini half-moons, small golden potato cubes and red onion slivers, all mixed together in one dense layer filling the baking tray, glossy with olive oil, dried rosemary, browned caramelized edges.", "45"),
     # --- Süßes · Kuchen & Backen ---
     "apfel-pudding-kuchen-mit-streuseln": ("Apple vanilla pudding cake with crumble topping: a square slice showing a cake base, apple layer, creamy vanilla pudding and golden streusel.", "45"),
     "apfelblechkuchen-mit-streuseln": ("German apple sheet cake with cinnamon sugar and buttery golden streusel crumble, cut into squares on a baking tray.", "45"),
