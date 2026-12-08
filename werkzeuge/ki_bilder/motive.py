@@ -145,7 +145,7 @@ MOTIVE = {
     "butterplaetzchen": ("German Christmas butter cookies in star, heart and tree shapes with white lemon icing and colorful sprinkles, on a plate with fir twigs.", "45"),
     "kokosmakronen": ("Golden coconut macaroons on small wafers, on a plate with Christmas decoration.", "45"),
     "spritzgebaeck": ("German Spritzgebäck Christmas cookies: piped golden butter cookies in rings and S-shapes, some dipped in chocolate, in a tin.", "45"),
-    "vanillekipferl": ("Christmas cookies: many small, smooth, horseshoe-shaped shortbread cookies made of ground almond dough, tapered thin ends, pale golden, finger-sized, dense and crumbly with a matte surface, thickly dusted with white powdered sugar, piled on a plate, a vanilla pod beside them.", "45"),
+    "vanillekipferl": ("Traditional Austrian Christmas cookies: about twenty small cookies, each a short, solid, round dough rope as thick as a pencil bent into a gentle C shape like a little banana, smooth matte surface without layers, folds or flakes, completely covered in a thick white coat of powdered sugar, arranged on a plate, a vanilla pod beside them.", "45"),
     "zimtsterne": ("German cinnamon star cookies with white meringue glaze, on a plate with cinnamon sticks and star anise.", "45"),
     # --- Getränke ---
     "altbierbowle": ("Beer punch: a glass bowl of dark amber beer with peach pieces and raspberry syrup, served in glasses.", "seite"),
