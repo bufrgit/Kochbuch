@@ -5,6 +5,7 @@ Läuft mit jedem Python ab 3.9 ohne Zusatzpakete (auch mit dem Python, das Comfy
     python ki_bilder.py prompts                         # prompts.json + prompts.csv neu schreiben
     python ki_bilder.py test                            # 6 Testgerichte, je 4 Varianten (Stil prüfen)
     python ki_bilder.py erzeugen [--varianten 4] [--nur id1,id2] [--server http://127.0.0.1:8000] [--ziel ORDNER]
+    python ki_bilder.py erzeugen --nur vanillekipferl --vorlage kipferl.jpg --staerke 0.65   # mit Vorlagenfoto
     python ki_bilder.py auswahl [--ziel ORDNER]          # auswahl.html: pro Gericht die beste Variante anklicken
     python ki_bilder.py uebernehmen auswahl.json [--ziel ORDNER]   # gewählte Bilder nach ORDNER/final/<id>.png
 
@@ -85,7 +86,7 @@ def cmd_prompts(_):
     print(len(l), "Prompts geschrieben")
 
 
-def workflow(text, s):
+def workflow(text, s, vorlage=None, staerke=0.65):
     """ComfyUI-API-Workflow, entspricht der offiziellen Vorlage 'Z-Image Turbo' (8 Schritte, CFG 1, res_multistep)."""
     return {
         "1": {"class_type": "UNETLoader", "inputs": {"unet_name": MODELLE["unet"], "weight_dtype": "default"}},
@@ -95,8 +96,12 @@ def workflow(text, s):
         "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": text}},
         "6": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["5", 0]}},
         "7": {"class_type": "EmptySD3LatentImage", "inputs": {"width": BREITE, "height": HOEHE, "batch_size": 1}},
-        "8": {"class_type": "KSampler", "inputs": {"model": ["4", 0], "positive": ["5", 0], "negative": ["6", 0], "latent_image": ["7", 0],
-                                                  "seed": s, "steps": 8, "cfg": 1.0, "sampler_name": "res_multistep", "scheduler": "simple", "denoise": 1.0}},
+        **({"11": {"class_type": "LoadImage", "inputs": {"image": vorlage}},
+            "12": {"class_type": "ImageScale", "inputs": {"image": ["11", 0], "upscale_method": "lanczos", "width": BREITE, "height": HOEHE, "crop": "center"}},
+            "13": {"class_type": "VAEEncode", "inputs": {"pixels": ["12", 0], "vae": ["3", 0]}}} if vorlage else {}),
+        "8": {"class_type": "KSampler", "inputs": {"model": ["4", 0], "positive": ["5", 0], "negative": ["6", 0], "latent_image": ["13" if vorlage else "7", 0],
+                                                  "seed": s, "steps": 8, "cfg": 1.0, "sampler_name": "res_multistep", "scheduler": "simple",
+                                                  "denoise": staerke if vorlage else 1.0}},
         "9": {"class_type": "VAEDecode", "inputs": {"samples": ["8", 0], "vae": ["3", 0]}},
         "10": {"class_type": "SaveImage", "inputs": {"images": ["9", 0], "filename_prefix": "kochbuch/ki"}},
     }
@@ -118,9 +123,9 @@ def api(url, pfad, daten=None):
     return urllib.request.urlopen(req, timeout=600).read()
 
 
-def erzeuge_bild(url, text, s, datei):
+def erzeuge_bild(url, text, s, datei, vorlage=None, staerke=0.65):
     cid = str(uuid.uuid4())
-    pid = json.loads(api(url, "/prompt", {"prompt": workflow(text, s), "client_id": cid}))["prompt_id"]
+    pid = json.loads(api(url, "/prompt", {"prompt": workflow(text, s, vorlage, staerke), "client_id": cid}))["prompt_id"]
     while True:
         h = json.loads(api(url, f"/history/{pid}"))
         if pid in h:
@@ -150,7 +155,7 @@ def cmd_erzeugen(a, nur=None):
             n += 1
             if os.path.exists(datei):
                 continue
-            erzeuge_bild(url, x["prompt"], x["seed"] + k, datei)
+            erzeuge_bild(url, x["prompt"], x["seed"] + k, datei, getattr(a, "vorlage", None), getattr(a, "staerke", 0.65))
             rest = (time.time() - t0) / n * (gesamt - n)
             print(f"[{n}/{gesamt}] {x['titel']} v{k}  (noch ca. {rest / 60:.0f} Min.)", flush=True)
     print("Fertig. Jetzt: python ki_bilder.py auswahl")
@@ -201,6 +206,8 @@ if __name__ == "__main__":
         s.add_argument("--ziel", default=os.path.join(HIER, "ki-bilder"))
         if name in ("test", "erzeugen"):
             s.add_argument("--server"); s.add_argument("--varianten", type=int, default=4); s.add_argument("--nur")
+            # Bild-zu-Bild: Vorlage (Dateiname im Ordner ComfyUI/input) gibt Form und Aufbau vor; staerke 0..1 = wie stark neu gemalt wird
+            s.add_argument("--vorlage"); s.add_argument("--staerke", type=float, default=0.65)
         if name == "uebernehmen":
             s.add_argument("datei")
     a = ap.parse_args()
