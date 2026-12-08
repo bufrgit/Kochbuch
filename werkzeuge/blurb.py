@@ -25,5 +25,10 @@ with open(f"{ziel}/preflight.txt", "w", encoding="utf-8") as f:
         out = r.stdout
         if args[0] == "umschlag" and "SCHÄTZUNG" in m.get("quelle", ""):
             out += "[WARNUNG ] Umschlagmaße: noch geschätzt – Werte aus dem Blurb-Rechner in werkzeuge/umschlag.py (MASSE) eintragen\n"
+        if args[0] == "umschlag":
+            import fitz
+            n = len(fitz.open(f"{ziel}/kochbuch-innenteil.pdf"))
+            if n != m.get("seiten"):
+                out += f"[WARNUNG ] Umschlagmaße: gelten für {m.get('seiten')} Seiten, der Innenteil hat {n} – Blurb-Rechner mit {n} Seiten neu abfragen und MASSE anpassen\n"
         f.write(f"== {args[0]} ==\n{out}\n"); print(out)
 print("Umschlagmaße:", m)

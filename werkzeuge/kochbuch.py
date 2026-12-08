@@ -4,8 +4,8 @@ import design_vorschau as d, themen
 
 ROOT = d.ROOT
 e = html.escape
-TITEL = "Unser Familienkochbuch"
-UNTERTITEL = "Rezepte, die nach Zuhause schmecken"
+TITEL = "Unsere Familienrezepte"
+UNTERTITEL = "Weil wir Essen lieben"
 
 OBER = [  # Reihenfolge, Farbe, Spruch
     ("Herzhaftes", "#b4572a", ["Pfanne & Co", "Aufläufe", "Pasta", "Herzhaft gebacken", "Suppen", "Fisch"], "Für hungrige Mägen"),
@@ -16,6 +16,7 @@ OBER = [  # Reihenfolge, Farbe, Spruch
 ]
 FREUNDE = "Rezepte von Freunden"
 FREUNDE_ERWARTET = 10  # so viele Personen kommen ins Kapitel; fehlende bekommen bis dahin eine Platzhalterseite am Kapitelende
+PRIVAT = os.path.join(ROOT, "rezepte", "privat")  # Einleitung (Brief + Fotos) und Umschlagfotos; ebenfalls nicht im Repo
 FOTOS = os.path.join(ROOT, "rezepte", "fotos")  # Fotos der Freunde; bewusst nicht im (öffentlichen) Repo, siehe .gitignore
 TOC_ZEILEN = 46
 REGISTER = {"Pfanne & Co": "Pfanne", "Herzhaft gebacken": "Gebacken", "Salate, Dips & Saucen": "Salate", "Kuchen & Backen": "Kuchen", "Weihnachtsbäckerei": "Advent", FREUNDE: "Freunde"}
@@ -60,9 +61,11 @@ def schriften_css():
              ("FrauncesDisplay", 600, "normal", "FrauncesDisplay-SemiBold"),
              ("Caveat", 400, "normal", "Caveat-Medium"), ("Caveat", 500, "normal", "Caveat-Medium"), ("Caveat", 700, "normal", "Caveat-Bold"),
              ("Karla", 400, "normal", "Karla-Regular"), ("Karla", 600, "normal", "Karla-SemiBold"), ("Karla", 700, "normal", "Karla-Bold")]
-    # ♥ und ☺ fehlen in den Buchschriften -> DejaVu Sans (statt Farb-Emoji-Schrift, die nur als Type 3 in RGB eingebettet würde)
-    extra = "".join(f'@font-face{{font-family:"{f}";font-weight:{w};src:local("DejaVu Sans"),url("file:///usr/share/fonts/truetype/dejavu/DejaVuSans.ttf");unicode-range:U+2665,U+263A}}'
-                    for f in ("Fraunces", "Caveat", "Karla") for w in (400, 500, 600, 700))
+    # ♥, ☺, ⅓ und ⅔ fehlen in den Buchschriften -> DejaVu Sans (statt Farb-Emoji-Schrift, die nur als Type 3 in RGB eingebettet würde).
+    # Nur für Schnitte, die es auch gibt: sonst bestünde z. B. "Fraunces 500" allein aus diesem Teil-Face und der Rest fiele auf eine Systemschrift.
+    dv = lambda w: "DejaVuSans-Bold" if w >= 600 else "DejaVuSans"
+    extra = "".join(f'@font-face{{font-family:"{f}";font-weight:{w};font-style:{st};src:url("file:///usr/share/fonts/truetype/dejavu/{dv(w)}.ttf");unicode-range:U+2665,U+263A,U+2153,U+2154}}'
+                    for f, w, st, _ in faces)
     return extra + "".join(f'@font-face{{font-family:"{f}";font-weight:{w};font-style:{st};src:url("file://{SCHRIFTEN}/{n}.ttf")}}' for f, w, st, n in faces)
 
 
@@ -101,7 +104,7 @@ BUCH_CSS = """
 .toc .r{display:flex;gap:1.5mm;padding:.35mm 0}.toc .r{break-inside:avoid}.toc .r span:first-child{flex:1}
 .toc .r span:last-child{color:#7d6b5c;font-variant-numeric:tabular-nums}
 .trenn{display:flex;flex-direction:column;justify-content:center;padding:20mm 16mm;color:#fff}
-.trenn .nr{color:#ffffffb0}
+.trenn .nr{color:#ffffffb0;font-family:Fraunces,serif}
 .trenn .k{font:700 8pt Karla,sans-serif;letter-spacing:.25em;text-transform:uppercase;opacity:.8}
 .trenn h1{font:600 32pt/1.05 Fraunces,serif;margin:3mm 0 2mm}
 .trenn .spruch{font:500 19pt Caveat,cursive;opacity:.9}
@@ -144,13 +147,23 @@ DRUCK_CSS = """
 .trenn .spruch{opacity:1;color:color-mix(in srgb,#fff 90%,var(--bg))}
 .trenn li{border-top-color:color-mix(in srgb,#fff 38%,var(--bg))}.trenn li:last-child{border-bottom-color:color-mix(in srgb,#fff 38%,var(--bg))}
 .fotos figure{box-shadow:0 .35mm 0 #d9cdbd}
+/* Einleitung: Fotoseite links, Brief rechts */
+.einl-bild{background:#fbf5ea;position:relative}
+.einl-bild figure{position:absolute;margin:0;background:#fff;padding:2.2mm 2.2mm 9mm;box-shadow:0 .5mm 0 #d9cdbd}
+.einl-bild figure img{display:block;object-fit:cover}
+.einl-bild .f1{left:34mm;top:30mm;transform:rotate(-2.2deg)}.einl-bild .f1 img{width:84mm;height:112mm}
+.einl-bild .f2{left:16mm;top:138mm;transform:rotate(4deg)}.einl-bild .f2 img{width:44mm;height:46mm;object-fit:contain;background:#fff}
+.brief{background:#fbf5ea;padding:24mm 20mm 20mm 24mm;display:flex;flex-direction:column;justify-content:center;color:#000;font:10pt/1.55 Fraunces,serif}
+.brief .anrede{font:700 22pt Caveat,cursive;color:#b4572a;margin-bottom:5mm}
+.brief p{margin:0 0 3mm;text-align:left;hyphens:auto}
+.brief .gruss{font:500 18pt/1.25 Caveat,cursive;color:#b4572a;margin-top:7mm}
 """
 
 FIT_JS = """<script>
 function splitToc(){let pg=document.querySelector('.toc'),n=1;if(!pg){console.log('TOC 0');return;}
  for(;;){const sp=pg.querySelector('.sp'),r=sp.getBoundingClientRect(),kids=[...sp.children];
   const i=kids.findIndex(k=>k.getBoundingClientRect().left>=r.right-2);if(i<0)break;
-  const np=pg.cloneNode(false);np.innerHTML='<div class="sp"></div><div class="nr">'+(3+n)+'</div>';pg.after(np);
+  const np=pg.cloneNode(false);np.innerHTML='<div class="sp"></div><div class="nr">'+(TOC0+n)+'</div>';pg.after(np);
   kids.slice(i).forEach(k=>np.querySelector('.sp').appendChild(k));pg=np;n++;}
  console.log('TOC '+n);}
 document.fonts.ready.then(()=>{splitToc();for(const pg of document.querySelectorAll('.page.rz')){
@@ -168,6 +181,28 @@ document.fonts.ready.then(()=>{splitToc();for(const pg of document.querySelector
 </script>"""
 
 
+def einleitung():
+    """Einleitung als Doppelseite (links Fotos, rechts Brief). Text wird unverändert übernommen."""
+    t = os.path.join(PRIVAT, "einleitung.txt")
+    if not os.path.exists(t):
+        return []
+    zeilen = [z.rstrip() for z in open(t, encoding="utf-8").read().lstrip("\ufeff").splitlines()]
+    while zeilen and not zeilen[-1]:
+        zeilen.pop()
+    anrede = zeilen[0]
+    rest = zeilen[1:]
+    # Grußformel = letzter Block nach der letzten Leerzeile
+    j = max(i for i, z in enumerate(rest) if not z)
+    body, gruss = [z for z in rest[:j] if z], rest[j + 1:]
+    figs = ""
+    for cls, f in (("f1", "einleitung-mcdonalds.jpg"), ("f2", "einleitung-fruehstuecksfleisch.jpg")):
+        if os.path.exists(os.path.join(PRIVAT, f)):
+            figs += f'<figure class="{cls}"><img src="file://{os.path.join(PRIVAT, f)}"></figure>'
+    return [f'<section class="page einl-bild">{figs}</section>',
+            f'<section class="page brief"><div class="anrede">{e(anrede)}</div>{"".join(f"<p>{e(z)}</p>" for z in body)}'
+            f'<div class="gruss">{"<br>".join(e(z) for z in gruss)}</div></section>']
+
+
 def build(out, toc_pages=2, nur=None):
     by = rezepte()
     # Seitenplan: 1 Titel, 2 Widmung, dann Inhaltsverzeichnis, dann je Überkapitel Trennseite + Rezepte
@@ -179,7 +214,9 @@ def build(out, toc_pages=2, nur=None):
                 toc_items.append(("u", k))
             toc_items += [("r", r) for r in by.get(k, [])]
     hinweis = toc_pages % 2 == 1  # ungerade -> Hinweisseite füllt auf, damit Trennseiten rechts beginnen
-    nr = 3 + toc_pages + (1 if hinweis else 0)
+    einl = einleitung()
+    toc0 = 3 + (2 if einl else 0)  # erste Inhaltsseite: nach Titel, ggf. Einleitung (Doppelseite) und Widmung
+    nr = toc0 + toc_pages + (1 if hinweis else 0)
     seiten_nr, plan = {}, []
     for o, farbe, kaps, spruch in OBER:
         if nr % 2 == 0:
@@ -205,6 +242,8 @@ def build(out, toc_pages=2, nur=None):
 <h1>{e(TITEL)}</h1><div class="ut">{e(UNTERTITEL)}</div><div class="linie"></div><div class="fuer">{len(seiten_nr)} Rezepte</div></section>''')
     WIDMUNG = "Für dich – damit unsere Lieblingsrezepte nie verloren gehen."
     HINWEIS = ('<h1>So benutzt du dieses Buch</h1>' + d.qr_svg(d.BASE + "/") + '<p>Dieser QR-Code führt zu unserem <b>Wochenplan</b>: Dort stehen alle Rezepte, die du gescannt hast. Mit einem Tipp teilst du sie einem Wochentag zu, mit × sind sie wieder weg.</p><p>Neben jedem Rezept findest du einen eigenen <b>QR-Code</b>. Mit der Handy-Kamera scannen, dann öffnet sich das Rezept als Kochansicht und steht gleich auf dem Wochenplan. Mit einem Tipp landen alle Zutaten auf der <b>Bring!-Einkaufsliste</b>.</p><p class="hand">Viel Spaß beim Nachkochen!</p>')
+    if einl:
+        pages += einl
     if hinweis:
         pages.append(f'<section class="page widmung">{WIDMUNG}</section>')
     else:  # Widmung und Hinweis teilen sich Seite 2
@@ -221,9 +260,9 @@ def build(out, toc_pages=2, nur=None):
             else:
                 rows.append(f'<div class="r"><span>{e(x["titel"])}</span><span>{seiten_nr[x["id"]]}</span></div>')
         h = "<h1>Inhalt</h1>" if t == 0 else ""
-        pages.append(f'<section class="page toc">{h}<div class="sp">{"".join(rows)}</div><div class="nr">{3 + t}</div></section>')
+        pages.append(f'<section class="page toc">{h}<div class="sp">{"".join(rows)}</div><div class="nr">{toc0 + t}</div></section>')
     if hinweis:
-        pages.append(f'<section class="page hinweis">{HINWEIS}<div class="nr">{3 + toc_pages}</div></section>')
+        pages.append(f'<section class="page hinweis">{HINWEIS}<div class="nr">{toc0 + toc_pages}</div></section>')
 
     for typ, x, n in plan:
         if typ == "leer":
@@ -274,7 +313,7 @@ def build(out, toc_pages=2, nur=None):
     name, font, css = d.STYLES["landhaus"]
     doc = (f'<!doctype html><html lang="de"><head><meta charset="utf-8">'
            f'<style>{schriften_css()}{d.COMMON}{css}{BUCH_CSS}{format_css()}{"".join(css_parts)}{DRUCK_CSS}</style></head>'
-           f'<body>{"".join(pages)}<script>const BB={BB:.4f}</script>{FIT_JS}</body></html>')
+           f'<body>{"".join(pages)}<script>const BB={BB:.4f},TOC0={toc0}</script>{FIT_JS}</body></html>')
     doc = doc.replace("😊", "☺")  # Druck: einfarbiges Smiley statt Farb-Emoji
     open(out, "w", encoding="utf-8").write(doc)
     print(out, len(pages), "Seiten")

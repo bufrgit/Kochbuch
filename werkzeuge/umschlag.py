@@ -14,7 +14,7 @@ e = html.escape
 # Blurb-Rechner 7.12.2026: Standard-Hochformat, Bedrucktes Hardcover, Premium (glänzend/matt), 156 Seiten:
 # Einband-PDF 45,366 x 27,904 cm, Beschnitt gesamt 43,814 x 26,352 cm, Anschnitt 0,776 cm rundum, Buchrücken 1,905 cm,
 # Sicherheitsrand 0,635 cm von der Beschnittkante.
-MASSE = dict(breite=453.66, hoehe=279.04, ruecken=19.05, einschlag=7.76, quelle="Blurb-Rechner, 156 Seiten, Premium")
+MASSE = dict(breite=453.66, hoehe=279.04, ruecken=19.05, einschlag=7.76, seiten=156, quelle="Blurb-Rechner, 156 Seiten, Premium")
 ABSTAND = 25.4  # Blurb: wichtige Inhalte bei ImageWrap mindestens 1 in (2,54 cm) von den Außenkanten fernhalten
 
 PAPIER = "#fbf5ea"; TERRA = "#b4572a"
@@ -42,14 +42,32 @@ h1{{font:600 34pt/1.05 FrauncesDisplay,serif;margin:0;max-width:150mm}}
 .fuer{{font:600 8.5pt Karla,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#7d6b5c}}
 .hinten .wd{{font:500 19pt/1.35 Caveat,cursive;color:#7d6b5c;max-width:120mm;text-wrap:balance}}
 .hinten svg{{width:24mm;height:24mm;margin-top:12mm}}
+.collage .vorne{{justify-content:flex-start;padding-top:24mm}}.collage .vorne h1{{font-size:36pt}}.collage .vorne .linie{{margin:7mm auto 5mm}}
+.collage .hinten{{justify-content:flex-end;padding-bottom:22mm}}.collage .hinten .wd{{font-size:17pt}}.collage .hinten svg{{display:none}}
+.pol{{position:absolute;margin:0;background:#fff;padding:2.4mm 2.4mm 10mm;box-shadow:0 .6mm 0 #d9cdbd}}.pol img{{display:block;object-fit:cover}}
 """
     anzahl = sum(len(v) for v in kb.rezepte().values())
-    body = f"""<div class="u">
+    # Fotos (privat, nicht im Repo): (Datei, links, oben, Bildbreite, Bildhöhe, Drehung) in mm relativ zur sichtbaren Deckelseite
+    VORNE = [("cover-pizza", 136, 84, 50, 66, 5), ("cover-rippchen", 32, 96, 112, 84, -2.5),
+             ("cover-backen", 14, 160, 48, 64, -6), ("cover-grill", 140, 158, 50, 66, 3.5)]
+    HINTEN = [("cover-paprika", 22, 40, 52, 69, -4), ("cover-frikandel", 92, 36, 88, 66, 3),
+              ("cover-weihnachten", 26, 126, 50, 66, 3.5), ("cover-penne", 88, 118, 64, 66, -2.5),
+              ("cover-eis", 158, 110, 34, 60, 5)]
+    def pols(liste, x0):
+        out = ""
+        for f, x, y, w, h, r in liste:
+            pfad = os.path.join(kb.PRIVAT, f + ".jpg")
+            if os.path.exists(pfad):
+                out += (f'<figure class="pol" style="left:{x0 + x}mm;top:{E + y}mm;transform:rotate({r}deg)">'
+                        f'<img src="file://{pfad}" style="width:{w}mm;height:{h}mm"></figure>')
+        return out
+    fotos = pols(VORNE, vorne_x0) + pols(HINTEN, E)
+    body = f"""<div class="u{' collage' if fotos else ''}">
 <div class="feld hinten"><div class="wd">Für dich – damit unsere Lieblingsrezepte nie verloren gehen.</div>{herzen}</div>
 <div class="ruecken"><span>{e(kb.TITEL)}</span></div>
-<div class="feld vorne"><div class="kranz">{kranz}</div><h1>{e(kb.TITEL)}</h1><div class="ut">{e(kb.UNTERTITEL)}</div>
+<div class="feld vorne">{'' if fotos else f'<div class="kranz">{kranz}</div>'}<h1>{e(kb.TITEL)}</h1><div class="ut">{e(kb.UNTERTITEL)}</div>
 <div class="linie"></div><div class="fuer">{anzahl} Rezepte</div></div>
-</div><script>document.fonts.ready.then(()=>document.body.dataset.fertig=1)</script>"""
+{fotos}</div><script>document.fonts.ready.then(()=>document.body.dataset.fertig=1)</script>"""
     return f'<!doctype html><html lang="de"><head><meta charset="utf-8"><style>{css}</style></head><body>{body}</body></html>'
 
 
