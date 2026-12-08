@@ -25,7 +25,7 @@ STIL = ("{vorne}Natural, appetizing food photograph for a family cookbook. {moti
         "{ansicht}, shallow depth of field, realistic textures, home-cooked and inviting, not overly styled. "
         "No people, no hands, no text, no labels, no logos, no packaging.")
 ANSICHT = {
-    "45": "shot from a 45-degree angle with a 50mm lens",
+    "45": "shot from the side at a low 30-degree angle with a 50mm lens, not from above",
     "oben": "overhead flat lay, camera pointing straight down at 90 degrees",
     "seite": "shot at eye level from the side with a 85mm lens",
 }
@@ -47,8 +47,8 @@ SZENE = {
 }
 VORNE = {"oben": "Top-down overhead photo. ", "45": "", "seite": ""}
 BREITE, HOEHE = 1280, 960  # 4:3 wie der Bildrahmen im Buch (ca. 65 x 49 mm) -> rund 500 ppi, kein Hochskalieren nötig
-TESTGERICHTE = ["butter-chicken", "spaghetti-bolognese", "hokkaido-kuerbissuppe", "flammkuchen", "schwarzwaelder-kirschtorte", "kinderpunsch",
-                "gnocchi-auflauf", "backfisch-wie-auf-der-kirmes", "kraeuter-aioli", "vanillekipferl"]  # ein Gericht je Kulisse
+TESTGERICHTE = ["flammkuchen", "gnocchi-auflauf", "backfisch-wie-auf-der-kirmes", "vanillekipferl", "brownies", "griechische-haehnchen-zaziki-bowl",
+                "ofengemuese", "gefuellte-champignons-ziegenkaese", "melone-feta-minzsalat", "kaese-sahne-dessert"]  # bisher von oben bzw. nachgebessert, dazu Snacks/Beilagen/Desserts
 MODELLE = {"unet": "z_image_turbo_bf16.safetensors", "clip": "qwen_3_4b.safetensors", "vae": "ae.safetensors"}
 
 
