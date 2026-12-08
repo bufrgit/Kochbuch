@@ -43,16 +43,17 @@ h1{{font:600 34pt/1.05 FrauncesDisplay,serif;margin:0;max-width:150mm}}
 .hinten .wd{{font:500 19pt/1.35 Caveat,cursive;color:#7d6b5c;max-width:120mm;text-wrap:balance}}
 .hinten svg{{width:24mm;height:24mm;margin-top:12mm}}
 .collage .vorne{{justify-content:flex-start;padding-top:24mm}}.collage .vorne h1{{font-size:36pt}}.collage .vorne .linie{{margin:7mm auto 5mm}}
-.collage .hinten{{justify-content:flex-end;padding-bottom:22mm}}.collage .hinten .wd{{font-size:17pt}}.collage .hinten svg{{display:none}}
+.collage .hinten{{justify-content:flex-end;padding-bottom:36mm}}.collage .hinten .wd{{font-size:16pt;max-width:74mm;margin-left:-4mm}}.collage .hinten svg{{display:none}}
 .pol{{position:absolute;margin:0;background:#fff;padding:2.4mm 2.4mm 10mm;box-shadow:0 .6mm 0 #d9cdbd}}.pol img{{display:block;object-fit:cover}}
 """
     anzahl = sum(len(v) for v in kb.rezepte().values())
     # Fotos (privat, nicht im Repo): (Datei, links, oben, Bildbreite, Bildhöhe, Drehung) in mm relativ zur sichtbaren Deckelseite
     VORNE = [("cover-pizza", 136, 84, 50, 66, 5), ("cover-rippchen", 32, 96, 112, 84, -2.5),
              ("cover-backen", 14, 160, 48, 64, -6), ("cover-grill", 140, 158, 50, 66, 3.5)]
-    HINTEN = [("cover-paprika", 22, 40, 52, 69, -4), ("cover-frikandel", 92, 36, 88, 66, 3),
-              ("cover-weihnachten", 26, 126, 50, 66, 3.5), ("cover-penne", 88, 118, 64, 66, -2.5),
-              ("cover-eis", 158, 110, 34, 60, 5)]
+    HINTEN = [("cover-paprika", 18, 20, 46, 61, -4), ("cover-frikandel", 80, 16, 82, 61, 3),
+              ("cover-weihnachten", 12, 102, 46, 61, 3.5), ("cover-penne", 70, 98, 60, 62, -2.5),
+              ("cover-eis", 146, 100, 32, 57, 5),
+              ("cover-nudel", 14, 180, 40, 53, -5), ("cover-churros", 148, 176, 36, 49, 4)]
     def pols(liste, x0):
         out = ""
         for f, x, y, w, h, r in liste:
