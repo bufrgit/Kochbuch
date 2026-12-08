@@ -64,7 +64,6 @@ MOTIVE = {
     "hokkaido-kuerbissuppe": ("Velvety bright orange Hokkaido pumpkin soup in a bowl, a swirl of cream and chopped parsley on top, a small pumpkin in the background.", "45"),
     "kaese-lauch-suppe-a-la-ulrike": ("German cheese and leek soup with minced pork, creamy pale yellow, leek rings visible, in a deep bowl, bread on the side.", "45"),
     "kartoffelsuppe": ("Hearty German potato soup with diced vegetables and sliced smoked sausages (Mettenden), parsley on top, in a deep bowl.", "45"),
-    "kuerbissuppe": ("Smooth orange pumpkin soup with a swirl of cream and a sprig of rosemary, in a rustic bowl.", "45"),
     "lasagne-suppe": ('Lasagna soup in a soup bowl: a tomato and ground beef broth with carrots and herbs, with small torn pieces of lasagna pasta cooked in the soup like noodles (no layered lasagna, no whole sheets), a dollop of crème fraîche on top.', "45"),
     "partysuppe": ('Creamy party soup with ground meat, mushrooms, red bell pepper, carrots and sweet corn in a pink-orange tomato cream broth, parsley, served in a soup bowl.', "45"),
     "paulines-tomatenkuchen": ("Smooth creamy tomato-apricot soup, deep orange-red, with a swirl of herb crème fraîche, fresh thyme and basil, apricots in the background.", "45"),
