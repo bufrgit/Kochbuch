@@ -21,6 +21,7 @@ from motive import MOTIVE  # noqa: E402
 
 # Gemeinsamer Bildstil: passt zum Landhaus-Design des Buchs (Creme, Terrakotta, Olivgrün, warmes Tageslicht).
 STIL = ("{vorne}Natural, appetizing food photograph for a family cookbook. {motiv} "
+        "The finished dish is served ready to eat on a plate, in a bowl or on a wooden board as it would be on the dinner table, never in a frying pan, cast-iron skillet, wok or cooking pot (bakes and cakes may stay in their baking dish). "
         "Setting: {szene}. Simple uncluttered background, only ingredients that belong to this dish may appear as props. "
         "Natural light, warm and natural colors, "
         "{ansicht}, shallow depth of field, realistic textures, home-cooked and inviting, not overly styled. "
@@ -32,7 +33,7 @@ ANSICHT = {
 }
 # Abwechslung: jedes Kapitel hat seine eigene Kulisse, innerhalb eines Kapitels bleibt sie gleich.
 SZENE = {
-    "Pfanne & Co": "a dark weathered wooden table, cast-iron pan or dark stoneware, warm golden evening light from the side",
+    "Pfanne & Co": "a dark weathered wooden table, the finished dish served on a stoneware plate or a wooden board, warm golden evening light from the side",
     "Aufläufe": "a rustic pine kitchen table with a red-and-white checkered tea towel, soft morning daylight",
     "Pasta": "a white marble countertop with a natural linen napkin, bright Italian kitchen daylight",
     "Herzhaft gebacken": "a lightly floured wooden work surface and boards, warm daylight",
