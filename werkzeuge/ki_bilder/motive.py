@@ -31,7 +31,7 @@ MOTIVE = {
     "cremiger-spinat-mit-reis": ("Creamy spinach and leek with cream cheese over rice, baked with a golden melted mozzarella top in a casserole dish, a portion served on a plate.", "45"),
     "filettopf-mit-pfirsichen": ("Chicken filet casserole with white asparagus, mushrooms and peach slices in a creamy curry sauce, golden cheese crust, in a baking dish, rice beside it.", "45"),
     "freddys-speziallasagne": ("Classic homemade lasagna: a square slice showing distinct layers of pasta, rich meat ragù and béchamel, golden bubbly Gouda crust, the baking dish behind it.", "45"),
-    "gnocchi-auflauf": ("Gnocchi bake: potato gnocchi in a creamy tomato sauce with cherry tomatoes, melted mozzarella patches and fresh basil leaves in a baking dish.", "oben"),
+    "gnocchi-auflauf": ("Gnocchi bake fresh from the oven: potato gnocchi in a creamy tomato sauce with cherry tomatoes, covered with melted, bubbly, golden-brown baked mozzarella with browned spots, fresh basil leaves on top, in a ceramic baking dish.", "oben"),
     "hackfleisch-kaese-lauch-kartoffelauflauf": ("Potato casserole with ground meat, leek, mushrooms and a creamy melted cheese sauce, golden grated cheese crust, in a baking dish with a spoonful taken out.", "45"),
     "haehnchenschnitzel-mit-zwiebelsauce": ("Chicken schnitzel baked in a creamy onion and bacon sauce with golden melted cheese in a baking dish, rice on the side.", "45"),
     "kartoffelauflauf-mit-spargel": ("Potato and white asparagus gratin with diced ham in a crème fraîche sauce, golden cheese crust, in a white baking dish.", "45"),
@@ -56,7 +56,7 @@ MOTIVE = {
     "tortellini-mit-gorgonzolasauce": ("Tortellini in a creamy gorgonzola cheese sauce with diced ham, black pepper.", "45"),
     # --- Herzhaft gebacken ---
     "blaetterteigtaschen-mit-hack-und-cheddar": ("Golden puff pastry turnovers filled with ground meat, leek and cheddar, egg-washed and flaky, one cut open showing the filling.", "45"),
-    "flammkuchen": ("Alsatian tarte flambée (Flammkuchen): a very thin, flat, crispy rectangular flatbread fresh out of a 250 °C oven, with blistered, browned, slightly charred edges, a thin layer of baked crème fraîche with golden-brown spots and scattered with crispy browned bacon cubes and soft baked onion rings, fresh chives on top, lying flat on a large wooden pizza peel, no baking dish, no pie, no quiche, no raised edges.", "oben"),
+    "flammkuchen": ("Alsatian tarte flambée (Flammkuchen): a very thin, flat, crispy rectangular flatbread fresh out of a 250 °C oven, with blistered, browned, slightly charred edges, a thin layer of baked crème fraîche with golden-brown spots and scattered with crispy browned bacon cubes and thin, finely sliced baked onion strips, fresh chives on top, lying flat on a large wooden pizza peel, no baking dish, no pie, no quiche, no raised edges.", "oben"),
     "party-pizzabroetchenhaelften": ("Party pizza rolls: halved bread rolls topped with a creamy sauce, salami, ham, pickles and onions under bubbly melted Gouda, on a baking tray.", "oben"),
     "pizzateig-mit-pizzasauce": ("Homemade pizza with a puffy golden crust, red tomato sauce with oregano and basil, melted mozzarella, on a floured wooden board.", "oben"),
     "tarte-mit-karamellisierten-zwiebeln-und-ziegenkaese": ("Savory tart with deeply caramelized onions and rounds of goat cheese in a golden crispy filo crust, a slice cut out.", "45"),
@@ -71,7 +71,7 @@ MOTIVE = {
     "pekingsuppe": ("Peking hot and sour soup: dark reddish broth with chicken strips, bamboo shoots, bean sprouts, black wood ear mushrooms, egg ribbons and carrot sticks, in an Asian bowl.", "45"),
     "pizzasuppe": ("Pizza soup: creamy tomato soup with ground beef, ham, red and yellow pepper pieces and mushrooms, in a bowl, Italian herbs on top.", "45"),
     # --- Fisch ---
-    "backfisch-wie-auf-der-kirmes": ("German fair-style fried fish: large golden crispy beer-batter fish fillets, a lemon wedge and a small bowl of remoulade, on parchment paper.", "45"),
+    "backfisch-wie-auf-der-kirmes": ("German fair-style fried fish (Backfisch): two large fish fillets deep-fried in a thick, puffy, crunchy, matte golden-brown beer batter, one broken open showing flaky white fish, a lemon wedge and a small bowl of remoulade, on parchment paper.", "45"),
     "garnelenpfanne-indische-art": ("Indian-style shrimp curry: shrimp and yellow bell pepper in a creamy orange coconut-tomato curry sauce, fresh coriander on top, in a pan.", "45"),
     "lachs-lasagne-mit-spinat": ("Salmon and spinach lasagna: a slice showing layers of pasta, pink salmon, creamy spinach and white sauce, golden cheese crust.", "45"),
     "lachs-spinat-feta-boerek": ("Flaky golden puff pastry börek roll filled with salmon, spinach and feta, sliced to show the green and pink filling, on a board.", "45"),
@@ -145,7 +145,7 @@ MOTIVE = {
     "butterplaetzchen": ("German Christmas butter cookies in star, heart and tree shapes with white lemon icing and colorful sprinkles, on a plate with fir twigs.", "oben"),
     "kokosmakronen": ("Golden coconut macaroons on small wafers, on a plate with Christmas decoration.", "45"),
     "spritzgebaeck": ("German Spritzgebäck Christmas cookies: piped golden butter cookies in rings and S-shapes, some dipped in chocolate, in a tin.", "45"),
-    "vanillekipferl": ("Vanilla crescent cookies dusted heavily with powdered sugar, on a plate with a vanilla pod.", "45"),
+    "vanillekipferl": ("Austrian vanilla crescent cookies (Vanillekipferl): many small, thin, smooth crescent-shaped shortbread cookies made of almond dough, pale golden, about the size of a finger, crumbly texture, thickly dusted with white powdered vanilla sugar, piled on a plate with a vanilla pod. Not croissants, no layered pastry.", "45"),
     "zimtsterne": ("German cinnamon star cookies with white meringue glaze, on a plate with cinnamon sticks and star anise.", "oben"),
     # --- Getränke ---
     "altbierbowle": ("Beer punch: a glass bowl of dark amber beer with peach pieces and raspberry syrup, served in glasses.", "seite"),
