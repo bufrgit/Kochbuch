@@ -18,6 +18,10 @@ FREUNDE = "Rezepte von Freunden"
 FREUNDE_ERWARTET = 10  # so viele Personen kommen ins Kapitel; fehlende bekommen bis dahin eine Platzhalterseite am Kapitelende
 PRIVAT = os.path.join(ROOT, "rezepte", "privat")  # Einleitung (Brief + Fotos) und Umschlagfotos; ebenfalls nicht im Repo
 FOTOS = os.path.join(ROOT, "rezepte", "fotos")  # Fotos der Freunde; bewusst nicht im (öffentlichen) Repo, siehe .gitignore
+# KI-Bilder der eigenen Gerichte: rezepte/ki-bilder/<rezept-id>.jpg oder .png (nicht im Repo). Nur wenn der Ordner existiert,
+# bekommt jedes eigene Rezept ein Foto (fehlende Bilder: beschrifteter Platzhalter). Ohne Ordner bleibt das Buch wie bisher.
+KI = os.path.join(ROOT, "rezepte", "ki-bilder")
+KI_LAYOUT = os.environ.get("KI_LAYOUT", "oben")  # "oben": 4:3-Foto rechts neben dem Titel; "unten": Streifen über volle Breite am Seitenende
 TOC_ZEILEN = 46
 REGISTER = {"Pfanne & Co": "Pfanne", "Herzhaft gebacken": "Gebacken", "Salate, Dips & Saucen": "Salate", "Kuchen & Backen": "Kuchen", "Weihnachtsbäckerei": "Advent", FREUNDE: "Freunde"}
 ZWEISEITIG = {"gebratene-nudeln-mit-knusprigem-haehnchen": (4, "Ausbackteig:"), "apfel-pudding-kuchen-mit-streuseln": (4, "Für die Streusel:")}  # Einträge pro Inhaltsverzeichnis-Seite (2 Spalten)
@@ -125,6 +129,13 @@ BUCH_CSS = """
 .von{font:700 15pt Caveat,cursive;color:#b8653f;margin-top:.5mm}
 .kopf{display:flex;gap:5mm;align-items:center}.kopf .kt{flex:1;min-width:0}.page.landhaus .kopf h1{padding-right:0;font-size:21pt}
 .mitfotos .motiv{display:none}
+/* KI-Bilder der eigenen Rezepte: gerade, weiß gerahmt (bewusst keine Polaroids wie bei den Freunden) */
+.ki{margin:0;background:#fff;padding:1.1mm;box-shadow:0 .35mm 0 #d9cdbd;flex:none}
+.ki img,.ki div{display:block;width:100%;height:100%;object-fit:cover}
+.ki.oben{width:60mm;height:46.1mm}
+.ki.unten{position:absolute;left:var(--kl);right:var(--kr);bottom:12mm;height:var(--kh,50mm)}
+.ki div{background:#efe3d3;display:flex;align-items:center;justify-content:center;text-align:center;font:700 9pt Karla,sans-serif;color:#b8653f}
+.ki div small{font-weight:400;font-size:6.5pt}
 .fotos{display:flex;gap:3mm;height:var(--fh,42mm);margin:1mm 0 0;flex:none}
 .fotos figure{margin:0;height:100%;background:#fff;padding:1.4mm 1.4mm 4.5mm;box-shadow:0 .4mm 1.2mm #0000002e}
 .fotos figure:nth-child(odd){transform:rotate(-1.6deg)}.fotos figure:nth-child(even){transform:rotate(1.4deg)}
@@ -178,6 +189,10 @@ document.fonts.ready.then(()=>{splitToc();for(const pg of document.querySelector
  const limit=pg.getBoundingClientRect().bottom-pg.querySelector('.nr').offsetHeight-28;
  let fs=parseFloat(getComputedStyle(pg).fontSize);
  const low=()=>Math.max(L.getBoundingClientRect().bottom,R.getBoundingClientRect().bottom);
+ const ku=pg.querySelector('.ki.unten');if(ku){const mm=pg.getBoundingClientRect().width/BASIS_B;
+  const frei=()=>(ku.getBoundingClientRect().bottom-low())/mm-4;let kh=Math.min(70,frei());
+  while(kh<KI_MIN&&fs>9){fs-=.3;pg.style.fontSize=fs+'px';kh=Math.min(70,frei());}
+  ku.style.setProperty('--kh',Math.max(kh,KI_MIN)+'mm');if(kh<KI_MIN)console.log('ZU LANG ki '+pg.dataset.id);}
  const fo=pg.querySelector('.fotos');if(fo){let fh=42;while(low()>limit&&fh>32){fh-=2;fo.style.setProperty('--fh',fh+'mm');}}
  while(low()>limit&&fs>9){fs-=.3;pg.style.fontSize=fs+'px';}
  if(fs<11)console.log("ZU LANG klein "+pg.dataset.id+" "+fs.toFixed(1));if(low()>limit){pg.classList.add('zu-lang');console.log('ZU LANG '+pg.dataset.id);}}
@@ -193,6 +208,20 @@ def quer(f):
         return False
     w, h = Image.open(pfad).size
     return w > h * 1.1
+
+
+def ki_bild(p, r, n):
+    """Setzt das KI-Bild eines eigenen Rezepts ein (Layout siehe KI_LAYOUT)."""
+    pfad = next((os.path.join(KI, r["id"] + x) for x in (".jpg", ".png") if os.path.exists(os.path.join(KI, r["id"] + x))), "")
+    inhalt = (f'<img src="file://{pfad}">' if os.path.exists(pfad)
+              else f'<div data-platzhalter="1">KI-Bild folgt<br><small>{e(r["id"])}.jpg</small></div>')
+    if KI_LAYOUT == "unten":
+        links, rechts = (BUND, AUSSEN) if n % 2 else (AUSSEN, BUND)
+        fig = f'<figure class="ki unten" style="--kl:{links}mm;--kr:{rechts}mm">{inhalt}</figure>'
+        return p.replace('<div class="nr">', fig + '<div class="nr">', 1)
+    p = p.replace('<h1>', '<div class="kopf"><div class="kt"><h1>', 1)
+    p = p.replace('<div class="cols">', f'</div><figure class="ki oben">{inhalt}</figure></div><div class="cols">', 1)
+    return p.replace('class="page rz', 'class="page mitfotos rz', 1)
 
 
 def einleitung():
@@ -314,6 +343,8 @@ def build(out, toc_pages=2, nur=None):
                     p = p.replace('class="page rz', 'class="page mitfotos rz', 1)
                 if r.get("widmung"):
                     p = p.replace('</ol>', f'</ol><div class="widm">{e(r["widmung"])}</div>', 1)
+            if not r.get("freund") and os.path.isdir(KI) and not r.get("_fort"):
+                p = ki_bild(p, r, n)
             kap = e(r["kapitel"]) if r["kapitel"] == r["oberkapitel"] else f'<span class="ok">{e(r["oberkapitel"])} · </span>{e(r["kapitel"])}'
             p = p.replace(f'<div class="kap">{e(r["kapitel"])}</div>', t["motiv"] + f'<div class="kap">{kap}</div>', 1)
             if r.get("_ohne_qr"):
@@ -334,7 +365,7 @@ def build(out, toc_pages=2, nur=None):
     name, font, css = d.STYLES["landhaus"]
     doc = (f'<!doctype html><html lang="de"><head><meta charset="utf-8">'
            f'<style>{schriften_css()}{d.COMMON}{css}{BUCH_CSS}{format_css()}{"".join(css_parts)}{DRUCK_CSS}</style></head>'
-           f'<body>{"".join(pages)}<script>const BB={BB:.4f},TOC0={toc0}</script>{FIT_JS}</body></html>')
+           f'<body>{"".join(pages)}<script>const BB={BB:.4f},TOC0={toc0},BASIS_B={BASIS_B},KI_MIN=38</script>{FIT_JS}</body></html>')
     doc = doc.replace("😊", "☺")  # Druck: einfarbiges Smiley statt Farb-Emoji
     open(out, "w", encoding="utf-8").write(doc)
     print(out, len(pages), "Seiten")
