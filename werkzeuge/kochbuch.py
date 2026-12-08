@@ -112,6 +112,7 @@ BUCH_CSS = """
 .trenn li{display:flex;align-items:center;gap:4mm;padding:2.2mm 0;border-top:1px dashed #ffffff60;font:500 12pt Fraunces,serif}
 .trenn li:last-child{border-bottom:1px dashed #ffffff60}
 .trenn li span{margin-left:auto;font:8pt Karla,sans-serif;opacity:.8}
+.trenn li span.wer{margin-left:0;font:inherit;opacity:1;flex:0 0 30mm}.trenn li span.was{margin-left:0;font:500 13.5pt Caveat,cursive;opacity:1;flex:1}
 .trenn .mv{width:11mm;height:11mm;background:#fbf5ea;border-radius:50%;padding:1mm;flex:none}
 .trenn .mv svg{width:100%;height:100%}
 .landhaus .kap .ok{opacity:.65}
@@ -144,10 +145,13 @@ DRUCK_CSS = """
 .titel .kranz{opacity:1}
 .trenn .nr{color:color-mix(in srgb,#fff 69%,var(--bg))}
 .trenn .k,.trenn li span{opacity:1;color:color-mix(in srgb,#fff 80%,var(--bg))}
+.trenn li span.wer{color:#fff}.trenn li span.was{color:color-mix(in srgb,#fff 90%,var(--bg))}
 .trenn .spruch{opacity:1;color:color-mix(in srgb,#fff 90%,var(--bg))}
 .trenn li{border-top-color:color-mix(in srgb,#fff 38%,var(--bg))}.trenn li:last-child{border-bottom-color:color-mix(in srgb,#fff 38%,var(--bg))}
 .fotos figure{box-shadow:0 .35mm 0 #d9cdbd}
-.fotos.viele.quer figure:first-child img,.fotos.viele.quer figure:not(:first-child) img{aspect-ratio:4/3}
+.fotos img.ganz{aspect-ratio:auto}
+.fotos.viele.quer figure:first-child img,.fotos img.ganz{aspect-ratio:auto}
+.fotos.viele.quer figure:not(:first-child) img{aspect-ratio:4/3}
 /* Einleitung: Fotoseite links, Brief rechts */
 .einl-bild{background:#fbf5ea;position:relative}
 .einl-bild figure{position:absolute;margin:0;background:#fff;padding:2.2mm 2.2mm 9mm;box-shadow:0 .5mm 0 #d9cdbd}
@@ -284,8 +288,11 @@ def build(out, toc_pages=2, nur=None):
             o, farbe, kaps, spruch = x
             li = "".join(f'<li><div class="mv">{motiv(k)}</div>{e(k)}<span>{len(by.get(k, []))} Rezepte</span></li>' for k in kaps) if len(kaps) > 1 else ""
             if o == FREUNDE:
-                li = "".join(f'<li>{e(r.get("freund", ""))}<span>{seiten_nr[r["id"]]}</span></li>'
-                             for r in by.get(FREUNDE, []) if r.get("reihenfolge", 1) == 1)
+                pers = {}
+                for r in by.get(FREUNDE, []):
+                    pers.setdefault(r.get("freund", ""), []).append(r)
+                li = "".join(f'<li><span class="wer">{e(w)}</span><span class="was">{" · ".join(e(r["titel"]) for r in rs)}</span><span>{seiten_nr[rs[0]["id"]]}</span></li>'
+                             for w, rs in pers.items())
             pages.append(f'<section data-ober="{e(o)}" class="page trenn" style="background:{farbe};--bg:{farbe}"><div class="k">Kapitel {[a[0] for a in OBER].index(o) + 1}</div><h1>{e(o)}</h1><div class="spruch">{e(spruch)}</div><ul>{li}</ul><div class="nr">{n}</div></section>')
         else:
             r = x; sel = f'.s{n}'
@@ -296,7 +303,8 @@ def build(out, toc_pages=2, nur=None):
                 fotos = r.get("fotos", [])
                 if fotos:  # Fotos stehen rechts neben Titel und Untertitel (statt des Kapitel-Motivs)
                     # fehlt ein Foto noch (z. B. Beppis Personenfoto), hält ein beschrifteter Rahmen den Platz frei
-                    figs = "".join(f'<figure><img src="file://{os.path.join(FOTOS, f)}"></figure>' if os.path.exists(os.path.join(FOTOS, f))
+                    ganz = set(r.get("fotos_ganz", []))  # diese Fotos unbeschnitten im eigenen Seitenverhältnis zeigen (z. B. Gruppenfotos)
+                    figs = "".join(f'<figure><img src="file://{os.path.join(FOTOS, f)}"{" class=ganz" if f in ganz else ""}></figure>' if os.path.exists(os.path.join(FOTOS, f))
                                    else f'<figure class="fehlt" data-platzhalter="1"><div>Foto folgt<br><small>{e(f)}</small></div></figure>' for f in fotos)
                     p = p.replace('<h1>', '<div class="kopf"><div class="kt"><h1>', 1)
                     art = " viele" if len(fotos) > 2 else " eins" if len(fotos) == 1 else ""
