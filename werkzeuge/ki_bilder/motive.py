@@ -56,7 +56,7 @@ MOTIVE = {
     "tortellini-mit-gorgonzolasauce": ("Tortellini in a creamy gorgonzola cheese sauce with diced ham, black pepper.", "45"),
     # --- Herzhaft gebacken ---
     "blaetterteigtaschen-mit-hack-und-cheddar": ("Golden puff pastry turnovers filled with ground meat, leek and cheddar, egg-washed and flaky, one cut open showing the filling.", "45"),
-    "flammkuchen": ("Alsatian tarte flambée (Flammkuchen): a very thin, flat, crispy rectangular flatbread with blistered, slightly charred edges, thinly spread with white crème fraîche and scattered with small bacon cubes, thin onion rings and chives, lying flat on a large wooden pizza peel, no baking dish, no pie, no quiche, no raised edges.", "oben"),
+    "flammkuchen": ("Alsatian tarte flambée (Flammkuchen): a very thin, flat, crispy rectangular flatbread fresh out of a 250 °C oven, with blistered, browned, slightly charred edges, a thin layer of baked crème fraîche with golden-brown spots and scattered with crispy browned bacon cubes and soft baked onion rings, fresh chives on top, lying flat on a large wooden pizza peel, no baking dish, no pie, no quiche, no raised edges.", "oben"),
     "party-pizzabroetchenhaelften": ("Party pizza rolls: halved bread rolls topped with a creamy sauce, salami, ham, pickles and onions under bubbly melted Gouda, on a baking tray.", "oben"),
     "pizzateig-mit-pizzasauce": ("Homemade pizza with a puffy golden crust, red tomato sauce with oregano and basil, melted mozzarella, on a floured wooden board.", "oben"),
     "tarte-mit-karamellisierten-zwiebeln-und-ziegenkaese": ("Savory tart with deeply caramelized onions and rounds of goat cheese in a golden crispy filo crust, a slice cut out.", "45"),

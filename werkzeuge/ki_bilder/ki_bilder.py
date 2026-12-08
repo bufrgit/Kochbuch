@@ -20,9 +20,8 @@ from motive import MOTIVE  # noqa: E402
 
 # Gemeinsamer Bildstil: passt zum Landhaus-Design des Buchs (Creme, Terrakotta, Olivgrün, warmes Tageslicht).
 STIL = ("{vorne}Natural, appetizing food photograph for a family cookbook. {motiv} "
-        "On a light oak wooden table with a natural beige linen napkin, simple uncluttered background, "
-        "only ingredients that belong to this dish may appear as props. "
-        "Soft natural window daylight from the left, warm earthy color palette of cream, terracotta and olive green, "
+        "Setting: {szene}. Simple uncluttered background, only ingredients that belong to this dish may appear as props. "
+        "Natural light, warm and natural colors, "
         "{ansicht}, shallow depth of field, realistic textures, home-cooked and inviting, not overly styled. "
         "No people, no hands, no text, no labels, no logos, no packaging.")
 ANSICHT = {
@@ -30,9 +29,26 @@ ANSICHT = {
     "oben": "overhead flat lay, camera pointing straight down at 90 degrees",
     "seite": "shot at eye level from the side with a 85mm lens",
 }
+# Abwechslung: jedes Kapitel hat seine eigene Kulisse, innerhalb eines Kapitels bleibt sie gleich.
+SZENE = {
+    "Pfanne & Co": "a dark weathered wooden table, cast-iron pan or dark stoneware, warm golden evening light from the side",
+    "Aufläufe": "a rustic pine kitchen table with a red-and-white checkered tea towel, soft morning daylight",
+    "Pasta": "a white marble countertop with a natural linen napkin, bright Italian kitchen daylight",
+    "Herzhaft gebacken": "a lightly floured wooden work surface and boards, warm daylight",
+    "Suppen": "a grey-blue painted wooden table with a wool blanket edge in view, cozy soft overcast window light",
+    "Fisch": "a pale blue-grey table with white linen, fresh bright coastal daylight",
+    "Snacks": "a party table with wooden boards and parchment paper, warm cheerful light",
+    "Salate, Dips & Saucen": "a light stone surface with a few fresh herbs, bright airy daylight",
+    "Beilagen": "a light oak wooden table with a beige linen napkin, soft window daylight",
+    "Kuchen & Backen": "a cream tablecloth with vintage cake plates, a coffee cup at the edge, soft afternoon sunlight",
+    "Desserts": "a pale pink linen tablecloth, soft bright light",
+    "Weihnachtsbäckerei": "a dark wooden table with fir twigs and blurred warm candle light, cozy Christmas mood",
+    "Getränke": "a rustic wooden table outdoors or by a window, warm evening light, festive mood",
+}
 VORNE = {"oben": "Top-down overhead photo. ", "45": "", "seite": ""}
 BREITE, HOEHE = 1280, 960  # 4:3 wie der Bildrahmen im Buch (ca. 65 x 49 mm) -> rund 500 ppi, kein Hochskalieren nötig
-TESTGERICHTE = ["butter-chicken", "spaghetti-bolognese", "hokkaido-kuerbissuppe", "flammkuchen", "schwarzwaelder-kirschtorte", "kinderpunsch"]
+TESTGERICHTE = ["butter-chicken", "spaghetti-bolognese", "hokkaido-kuerbissuppe", "flammkuchen", "schwarzwaelder-kirschtorte", "kinderpunsch",
+                "gnocchi-auflauf", "backfisch-wie-auf-der-kirmes", "kraeuter-aioli", "vanillekipferl"]  # ein Gericht je Kulisse
 MODELLE = {"unet": "z_image_turbo_bf16.safetensors", "clip": "qwen_3_4b.safetensors", "vae": "ae.safetensors"}
 
 
@@ -46,9 +62,9 @@ def seed(rid):
     return int(hashlib.sha1(rid.encode()).hexdigest()[:8], 16)
 
 
-def prompt(rid):
+def prompt(rid, kapitel):
     motiv, ansicht = MOTIVE[rid]
-    return STIL.format(vorne=VORNE[ansicht], motiv=motiv, ansicht=ANSICHT[ansicht])
+    return STIL.format(vorne=VORNE[ansicht], motiv=motiv, szene=SZENE[kapitel], ansicht=ANSICHT[ansicht])
 
 
 def liste():
@@ -56,7 +72,7 @@ def liste():
     for r in rezepte():
         if r["id"] not in MOTIVE:
             sys.exit(f"Kein Motiv für {r['id']} in motive.py")
-        out.append({"id": r["id"], "titel": r["titel"], "kapitel": r["kapitel"], "seed": seed(r["id"]), "prompt": prompt(r["id"])})
+        out.append({"id": r["id"], "titel": r["titel"], "kapitel": r["kapitel"], "seed": seed(r["id"]), "prompt": prompt(r["id"], r["kapitel"])})
     return out
 
 
