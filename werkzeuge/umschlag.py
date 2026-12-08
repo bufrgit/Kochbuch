@@ -11,10 +11,10 @@ import kochbuch as kb, themen
 
 e = html.escape
 # Gesamtgröße des Umschlag-PDFs, Rückenbreite und umlaufender Einschlag (wird um die Pappe geschlagen) in mm.
-# Blurb-Rechner 7.12.2026: Standard-Hochformat, Bedrucktes Hardcover, Premium (glänzend/matt), 156 Seiten:
+# Blurb-Rechner 7.12.2026: Standard-Hochformat, Bedrucktes Hardcover, Premium (glänzend/matt), 156 und 158 Seiten (identisch):
 # Einband-PDF 45,366 x 27,904 cm, Beschnitt gesamt 43,814 x 26,352 cm, Anschnitt 0,776 cm rundum, Buchrücken 1,905 cm,
 # Sicherheitsrand 0,635 cm von der Beschnittkante.
-MASSE = dict(breite=453.66, hoehe=279.04, ruecken=19.05, einschlag=7.76, seiten=156, quelle="Blurb-Rechner, 156 Seiten, Premium")
+MASSE = dict(breite=453.66, hoehe=279.04, ruecken=19.05, einschlag=7.76, seiten=158, quelle="Blurb-Rechner 8.12.2026, 158 Seiten, Premium")
 ABSTAND = 25.4  # Blurb: wichtige Inhalte bei ImageWrap mindestens 1 in (2,54 cm) von den Außenkanten fernhalten
 
 PAPIER = "#fbf5ea"; TERRA = "#b4572a"
