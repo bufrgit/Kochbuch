@@ -15,7 +15,7 @@ OBER = [  # Reihenfolge, Farbe, Spruch
     ("Rezepte von Freunden", "#b8653f", ["Rezepte von Freunden"], "Gekocht und geteilt von lieben Menschen"),
 ]
 FREUNDE = "Rezepte von Freunden"
-NOTIZSEITEN = 2  # "Notizen & eigene Rezepte" am Buchende (hält die Seitenzahl gerade und den Umschlag passend)
+NOTIZSEITEN = 2  # "Notizen" am Buchende (hält die Seitenzahl gerade und den Umschlag passend)
 FREUNDE_ERWARTET = 10  # so viele Personen kommen ins Kapitel; fehlende bekommen bis dahin eine Platzhalterseite am Kapitelende
 PRIVAT = os.path.join(ROOT, "rezepte", "privat")  # Einleitung (Brief + Fotos) und Umschlagfotos; ebenfalls nicht im Repo
 FOTOS = os.path.join(ROOT, "rezepte", "fotos")  # Fotos der Freunde; bewusst nicht im (öffentlichen) Repo, siehe .gitignore
@@ -321,7 +321,7 @@ def build(out, toc_pages=2, nur=None):
         if typ == "leer":
             pages.append('<section class="page leer"></section>')
         elif typ == "notiz":
-            kopf = '<h1>Notizen &amp; eigene Rezepte</h1>' if x == 0 else ''
+            kopf = '<h1>Notizen</h1>' if x == 0 else ''
             pages.append(f'<section class="page notizen {"su" if n % 2 else "sg"}">{kopf}{"<div class=zl></div>" * (24 if x == 0 else 28)}<div class="nr">{n}</div></section>')
         elif typ == "platzhalter":
             pages.append(f'<section data-ober="{e(FREUNDE)}" data-platzhalter="1" class="page platzhalter"><div><b>PLATZHALTER</b><br>'
