@@ -130,6 +130,12 @@ BUCH_CSS = """
 .von{font:700 15pt Caveat,cursive;color:#b8653f;margin-top:.5mm}
 .kopf{display:flex;gap:5mm;align-items:center}.kopf .kt{flex:1;min-width:0}.page.landhaus .kopf h1{padding-right:0;font-size:21pt}
 .mitfotos .motiv{display:none}
+/* Doppelseite: zwei Rezepte einer Person auf einer Seite */
+.doppel .von.vgross{font-size:24pt;margin-top:0}.doppel .kopf{margin-bottom:1mm}.doppel .fotos{--fh:34mm}
+.page.landhaus.doppel .teil h1{font-size:18pt;margin-top:3mm;padding-right:0}.doppel .teil .meta{margin-top:1.5mm;padding-bottom:2mm}
+.doppel .teil .cols{margin-top:3mm}.doppel .teil+.teil{margin-top:4mm;border-top:.3mm dashed #d9c6a8;padding-top:1mm}
+.doppel .teil{position:relative}.doppel .teil .qr{position:absolute;right:0;top:3mm;margin:0;width:auto;flex-direction:row-reverse;text-align:right}
+.doppel .teil .qr svg{width:15mm;height:15mm}.doppel .teil .meta{margin-right:44mm}.doppel .teil h1{margin-right:44mm}
 .gross{margin:7mm 0 0 6mm;width:max-content;background:#fff;padding:1.6mm 1.6mm 6mm;box-shadow:0 .35mm 0 #d9cdbd;transform:rotate(1.8deg)}
 .zut li.zeile{display:block}
 .notizen{background:#fbf5ea;color:#3a2e26;padding-top:16mm}
@@ -196,12 +202,12 @@ document.fonts.ready.then(()=>{splitToc();for(const pg of document.querySelector
  if(q&&!pg.classList.contains('qrlinks'))(pg.classList.contains('mitfotos')?(unten(R)<unten(L)?R:L):(R.scrollHeight<L.scrollHeight?R:L)).appendChild(q);
  const limit=pg.getBoundingClientRect().bottom-pg.querySelector('.nr').offsetHeight-28;
  let fs=parseFloat(getComputedStyle(pg).fontSize);
- const low=()=>Math.max(L.getBoundingClientRect().bottom,R.getBoundingClientRect().bottom);
+ const LR=[...pg.querySelectorAll('.left,.right')];const low=()=>Math.max(...LR.map(c=>c.getBoundingClientRect().bottom));
  const ku=pg.querySelector('.ki.unten');if(ku){const mm=pg.getBoundingClientRect().width/BASIS_B;
   const frei=()=>(ku.getBoundingClientRect().bottom-low())/mm-4;let kh=Math.min(70,frei());
   while(kh<KI_MIN&&fs>9){fs-=.3;pg.style.fontSize=fs+'px';kh=Math.min(70,frei());}
   ku.style.setProperty('--kh',Math.max(kh,KI_MIN)+'mm');if(kh<KI_MIN)console.log('ZU LANG ki '+pg.dataset.id);}
- const fo=pg.querySelector('.fotos');if(fo){let fh=42;while(low()>limit&&fh>32){fh-=2;fo.style.setProperty('--fh',fh+'mm');}}
+ const fo=pg.querySelector('.fotos');if(fo){let fh=pg.classList.contains('doppel')?34:42;while(low()>limit&&fh>32){fh-=2;fo.style.setProperty('--fh',fh+'mm');}}
  while(low()>limit&&fs>9){fs-=.3;pg.style.fontSize=fs+'px';}
  if(fs<11)console.log("ZU LANG klein "+pg.dataset.id+" "+fs.toFixed(1));if(low()>limit){pg.classList.add('zu-lang');console.log('ZU LANG '+pg.dataset.id);}}
  for(const pg of document.querySelectorAll(".page"))pg.style.boxShadow="0 0 0 "+BB+"mm "+getComputedStyle(pg).backgroundColor;
@@ -230,6 +236,34 @@ def ki_bild(p, r, n):
     p = p.replace('<h1>', '<div class="kopf"><div class="kt"><h1>', 1)
     p = p.replace('<div class="cols">', f'</div><figure class="ki oben">{inhalt}</figure></div><div class="cols">', 1)
     return p.replace('class="page rz', 'class="page mitfotos rz', 1)
+
+
+def doppelseite(rs, n, css_parts):
+    """Zwei (oder mehr) Rezepte einer Person auf einer Seite: gemeinsamer Kopf mit Fotos, darunter je Rezept Titel,
+    Zutaten (mit eigenem QR-Code) und Zubereitung."""
+    r0 = rs[0]; sel = f".s{n}"
+    c, t = themen.css(r0["kapitel"], sel); css_parts.append(c)
+    fotos = [f for f in r0.get("fotos", [])]
+    figs = "".join(f'<figure><img src="file://{os.path.join(FOTOS, f)}"></figure>' if os.path.exists(os.path.join(FOTOS, f))
+                   else f'<figure class="fehlt" data-platzhalter="1"><div>Foto folgt<br><small>{e(f)}</small></div></figure>' for f in fotos)
+    teile = ""
+    for r in rs:
+        url = f"{d.BASE}/{r['id']}/"
+        steps = "".join(f"<li>{e(x.replace(' (von mir ergänzt)', ''))}</li>" for x in r["schritte"])
+        note = f'<div class="note">{e(r["notiz"])}</div>' if r.get("notiz") else ""
+        m = "".join(f"<span>{e(x)}</span>" for x in d.meta(r))
+        teile += (f'<div class="teil"><div class="qr">{d.qr_svg(url)}<div class="qrt"><b>Scannen</b><br>Kochansicht &amp;<br>Bring!-Einkaufsliste</div></div>'
+                  f'<h1>{e(r["titel"])}</h1><div class="meta">{m}</div><div class="cols">'
+                  f'<div class="left"><h2>Zutaten</h2><ul class="zut">{d.zutaten(r)}</ul></div>'
+                  f'<div class="right"><h2>Zubereitung</h2><ol class="steps">{steps}</ol>{note}</div></div></div>')
+    alle = [k for _, _, ks, _ in OBER for k in ks]; i = alle.index(r0["kapitel"])
+    top = 8 + i * (BASIS_H - 32) / (len(alle) - 1)
+    farbe = themen.THEMEN.get(r0["kapitel"], themen.STANDARD)["a"]
+    reg = f'<div class="reg {"r" if n % 2 else "l"}" style="top:{top:.1f}mm;background:{farbe}"><span>{REGISTER.get(r0["kapitel"], r0["kapitel"])}</span></div>'
+    return (f'<section data-ober="{e(r0["oberkapitel"])}" data-id="{r0["id"]}" class="page mitfotos qrlinks doppel dicht rz {"su" if n % 2 else "sg"} landhaus s{n}">'
+            f'{reg}<div class="kap">{e(r0["kapitel"])}</div>'
+            f'<div class="kopf"><div class="kt"><div class="von vgross">von {e(r0["freund"])}</div></div><div class="fotos">{figs}</div></div>'
+            f'{teile}<div class="nr">{n}</div></section>')
 
 
 def einleitung():
@@ -275,8 +309,13 @@ def build(out, toc_pages=2, nur=None):
         plan.append(("trenn", (o, farbe, kaps, spruch), nr)); nr += 1
         for k in kaps:
             for r in by.get(k, []):
+                g = r.get("gemeinsame_seite")  # mehrere Rezepte einer Person teilen sich eine Seite (z. B. Pauline & Jonas)
+                if g and plan and plan[-1][0] == "doppel" and plan[-1][1][0].get("gemeinsame_seite") == g:
+                    plan[-1][1].append(r); seiten_nr[r["id"]] = plan[-1][2]; continue
                 seiten_nr[r["id"]] = nr
-                if r["id"] in ZWEISEITIG:
+                if g:
+                    plan.append(("doppel", [r], nr)); nr += 1
+                elif r["id"] in ZWEISEITIG:
                     k2, zg = ZWEISEITIG[r["id"]] or ((len(r["schritte"]) + 1) // 2, None)
                     zi = next((i for i, z in enumerate(r["zutaten"]) if z["zutat"] == zg), len(r["zutaten"]))
                     a = dict(r, zutaten=r["zutaten"][:zi], schritte=r["schritte"][:k2], notiz=None, _ohne_qr=True)
@@ -326,6 +365,8 @@ def build(out, toc_pages=2, nur=None):
         elif typ == "platzhalter":
             pages.append(f'<section data-ober="{e(FREUNDE)}" data-platzhalter="1" class="page platzhalter"><div><b>PLATZHALTER</b><br>'
                          f'Hier kommt noch das Rezept einer weiteren Person.<br>Vor dem Druck ersetzen!</div><div class="nr">{n}</div></section>')
+        elif typ == "doppel":
+            pages.append(doppelseite(x, n, css_parts))
         elif typ == "trenn":
             o, farbe, kaps, spruch = x
             li = "".join(f'<li><div class="mv">{motiv(k)}</div>{e(k)}<span>{len(by.get(k, []))} Rezepte</span></li>' for k in kaps) if len(kaps) > 1 else ""
