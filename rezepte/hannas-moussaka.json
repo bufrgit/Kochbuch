@@ -1,0 +1,113 @@
+{
+  "untertitel": "Griechischer Ofenklassiker mit Aubergine, Kartoffeln und Béchamel",
+  "kapitel": "Rezepte von Freunden",
+  "oberkapitel": "Rezepte von Freunden",
+  "merkmale": [],
+  "notiz": null,
+  "widmung": "Jedes Mal, wenn ich Moussaka im Restaurant auf der Karte lese, es bestelle oder selber mache, muss ich an unseren Santorini-Urlaub denken und an die leckere hausgemachte Küche in dem kleinen schnuckeligen Hotel und die schöne Zeit, die wir dort hatten. ♥",
+  "clipart": null,
+  "geschaetzt": [],
+  "aenderungen": [
+    "Rezept von Hanna (Link familienkost.de), im Buchstil neu formuliert",
+    "Hannas Kommentar als Widmung, „an Carinas unseren“ zu „an unseren“ geglättet",
+    "Titel ohne Namen, weil darunter „von …“ steht (Wunsch Frederic)"
+  ],
+  "freigegeben": false,
+  "id": "hannas-moussaka",
+  "titel": "Moussaka",
+  "freund": "Hanna",
+  "reihenfolge": 1,
+  "portionen": 6,
+  "zeit": "ca. 1 ½ Std",
+  "zutaten": [
+    {
+      "menge": "",
+      "zutat": "Für die Schichten:"
+    },
+    {
+      "menge": "800 g",
+      "zutat": "Kartoffeln, vorwiegend festkochend"
+    },
+    {
+      "menge": "2",
+      "zutat": "Auberginen"
+    },
+    {
+      "menge": "4 EL",
+      "zutat": "Olivenöl"
+    },
+    {
+      "menge": "100 g",
+      "zutat": "Parmesan, gerieben"
+    },
+    {
+      "menge": "",
+      "zutat": "Für die Hacksauce:"
+    },
+    {
+      "menge": "500 g",
+      "zutat": "Hackfleisch"
+    },
+    {
+      "menge": "1",
+      "zutat": "Zwiebel"
+    },
+    {
+      "menge": "2",
+      "zutat": "Knoblauchzehen"
+    },
+    {
+      "menge": "400 g",
+      "zutat": "gehackte Tomaten (Dose)"
+    },
+    {
+      "menge": "1 EL",
+      "zutat": "Olivenöl"
+    },
+    {
+      "menge": "1 EL",
+      "zutat": "Oregano, dazu ½ TL Zimt und 1 Prise Muskat"
+    },
+    {
+      "menge": "1 ½ TL",
+      "zutat": "Salz und etwas Pfeffer"
+    },
+    {
+      "menge": "",
+      "zutat": "Für die Béchamel:"
+    },
+    {
+      "menge": "40 g",
+      "zutat": "Butter"
+    },
+    {
+      "menge": "40 g",
+      "zutat": "Mehl"
+    },
+    {
+      "menge": "500 ml",
+      "zutat": "Milch"
+    },
+    {
+      "menge": "½ TL",
+      "zutat": "Salz, ½ TL Muskat und etwas Pfeffer"
+    }
+  ],
+  "schritte": [
+    "Kartoffeln schälen, im Ganzen in Salzwasser 15–20 Minuten knapp gar kochen, ausdampfen und abkühlen lassen. Dann in 5 mm dicke Scheiben schneiden.",
+    "Auberginen in 5 mm dicke Scheiben schneiden, salzen und 15–20 Minuten Wasser ziehen lassen. Anschließend trocken tupfen.",
+    "Zwiebel und Knoblauch fein würfeln. Die Zwiebel in 1 EL Öl glasig dünsten, das Hack darin krümelig braten und den Knoblauch kurz mitbraten. Tomaten und Gewürze zugeben und etwa 10 Minuten einköcheln lassen.",
+    "Die Auberginen portionsweise im restlichen Öl pro Seite etwa 2 Minuten goldbraun braten. Den Ofen auf 200 °C Ober-/Unterhitze vorheizen.",
+    "Für die Béchamel die Butter schmelzen, das Mehl einrühren und 1–2 Minuten anschwitzen. Nach und nach die Milch einrühren und 3–5 Minuten sämig köcheln lassen. Mit Muskat, Salz und Pfeffer würzen.",
+    "Eine große Auflaufform fetten und einschichten: Kartoffeln, die Hälfte der Auberginen, Hacksauce, restliche Auberginen. Die Béchamel darübergießen und mit Parmesan bestreuen.",
+    "Etwa 30 Minuten goldbraun backen und vor dem Anschneiden 10 Minuten ruhen lassen."
+  ],
+  "fotos": [
+    "hanna-santorini-1.jpg",
+    "hanna-santorini-2.jpg"
+  ],
+  "quelle": "https://www.familienkost.de/rezept_einfaches_moussaka.html",
+  "fotos_ganz": [
+    "hanna-santorini-2.jpg"
+  ]
+}

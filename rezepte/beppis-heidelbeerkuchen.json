@@ -1,0 +1,80 @@
+{
+  "untertitel": "mit Mandeln und Zitrone, aus der Kastenform",
+  "kapitel": "Rezepte von Freunden",
+  "oberkapitel": "Rezepte von Freunden",
+  "merkmale": [],
+  "notiz": "Luftdicht verpackt hält sich der Kuchen bei Zimmertemperatur bis zu drei Tage.",
+  "widmung": null,
+  "clipart": null,
+  "geschaetzt": [],
+  "aenderungen": [
+    "Rezept von Beppi (Foto aus einem Kochbuch), in eigenen Worten neu formuliert",
+    "Titel ohne Namen, weil darunter „von …“ steht (Wunsch Frederic)"
+  ],
+  "freigegeben": false,
+  "id": "beppis-heidelbeerkuchen",
+  "titel": "Heidelbeerkuchen",
+  "freund": "Beppi",
+  "portionen": 8,
+  "zeit": "ca. 1 ¼ Std",
+  "zutaten": [
+    {
+      "menge": "150 g",
+      "zutat": "weiche Butter und etwas für die Form"
+    },
+    {
+      "menge": "190 g",
+      "zutat": "Zucker"
+    },
+    {
+      "menge": "2",
+      "zutat": "Bio-Zitronen"
+    },
+    {
+      "menge": "1 TL",
+      "zutat": "Vanilleextrakt (oder Mark von 1 Vanilleschote)"
+    },
+    {
+      "menge": "3",
+      "zutat": "große Eier"
+    },
+    {
+      "menge": "90 g",
+      "zutat": "Mehl"
+    },
+    {
+      "menge": "¾ TL",
+      "zutat": "Backpulver"
+    },
+    {
+      "menge": "110 g",
+      "zutat": "gemahlene Mandeln"
+    },
+    {
+      "menge": "1 Prise",
+      "zutat": "Salz"
+    },
+    {
+      "menge": "200 g",
+      "zutat": "Heidelbeeren"
+    },
+    {
+      "menge": "70 g",
+      "zutat": "Puderzucker"
+    }
+  ],
+  "schritte": [
+    "Den Ofen auf 180 °C Umluft vorheizen. Eine Kastenform (11 × 21 cm) fetten und mit Backpapier auslegen. Von den Zitronen 2 TL Schale abreiben und 2 EL Saft auspressen. Die Eier verquirlen, Mehl und Backpulver zusammen sieben.",
+    "Butter, Zucker, Zitronenschale, 1 EL Zitronensaft und Vanille mit dem Rührgerät 3–4 Minuten hell und cremig aufschlagen.",
+    "Die Eier nach und nach unterrühren. Flockt die Masse dabei etwas aus, ist das kein Problem. Dann Mehl, Salz und Mandeln in drei Portionen einarbeiten.",
+    "150 g Heidelbeeren vorsichtig unterheben und den Teig in die Form füllen.",
+    "15 Minuten backen, dann die restlichen 50 g Heidelbeeren daraufstreuen und weitere 15 Minuten backen. Locker mit Alufolie abdecken und noch 25–30 Minuten fertig backen (Stäbchenprobe).",
+    "10 Minuten in der Form ruhen lassen, herauslösen und auf einem Gitter auskühlen lassen.",
+    "Den Puderzucker mit dem übrigen 1 EL Zitronensaft glatt rühren und über den Kuchen streichen. Die Heidelbeeren färben den Guss leicht lila."
+  ],
+  "fotos": [
+    "beppi-person.jpg",
+    "beppi-essen.jpg"
+  ],
+  "quelle": "Foto einer Kochbuchseite im Drive-Ordner Freunde/Beppi"
+}

@@ -1,0 +1,75 @@
+{
+  "untertitel": null,
+  "kapitel": "Rezepte von Freunden",
+  "oberkapitel": "Rezepte von Freunden",
+  "merkmale": [
+    "vegetarisch"
+  ],
+  "notiz": null,
+  "widmung": null,
+  "clipart": null,
+  "freigegeben": false,
+  "freund": "Pauline & Jonas",
+  "sortierung": "zz Pauline & Jonas",
+  "gemeinsame_seite": "pauline-jonas",
+  "fotos": [
+    "pauline-jonas-gruppe.jpg",
+    "pauline-jonas-familie.jpg"
+  ],
+  "id": "pauline-jonas-brownies",
+  "titel": "Brownies",
+  "reihenfolge": 1,
+  "portionen": "1 Form",
+  "zeit": "ca. 40 Min",
+  "zutaten": [
+    {
+      "menge": "200 g",
+      "zutat": "dunkle Schokolade"
+    },
+    {
+      "menge": "200 g",
+      "zutat": "Butter"
+    },
+    {
+      "menge": "4",
+      "zutat": "Eier"
+    },
+    {
+      "menge": "200 g",
+      "zutat": "Zucker"
+    },
+    {
+      "menge": "",
+      "zutat": "Vanillezucker"
+    },
+    {
+      "menge": "165 g",
+      "zutat": "Mehl"
+    },
+    {
+      "menge": "30 g",
+      "zutat": "Kakao"
+    },
+    {
+      "menge": "",
+      "zutat": "Walnüsse"
+    }
+  ],
+  "schritte": [
+    "Den Backofen auf 160 °C vorheizen und eine Form mit Backpapier auslegen. (von mir ergänzt)",
+    "Schokolade und Butter zusammen schmelzen und etwas abkühlen lassen. (von mir ergänzt)",
+    "Eier mit Zucker und Vanillezucker schaumig rühren und die Schokoladenbutter unterrühren. (von mir ergänzt)",
+    "Mehl und Kakao unterheben, die Walnüsse grob hacken und untermischen. (von mir ergänzt)",
+    "Den Teig in die Form streichen und bei 160 °C etwa 20 Minuten backen."
+  ],
+  "geschaetzt": [
+    "zeit",
+    "Schritte 1–4 (Original: nur Zutaten und „bei 160 °C 20 min backen“)"
+  ],
+  "quelle": "Handschriftlicher Zettel (Foto von Frederic, 9.12.2026)",
+  "aenderungen": [
+    "Rezept von Pauline & Jonas (handschriftlicher Zettel)",
+    "Original hat nur Zutaten und Backzeit: Arbeitsschritte ergänzt",
+    "Keine Mengen im Original für Vanillezucker und Walnüsse"
+  ]
+}

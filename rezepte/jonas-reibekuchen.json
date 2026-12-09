@@ -1,0 +1,74 @@
+{
+  "untertitel": null,
+  "kapitel": "Rezepte von Freunden",
+  "oberkapitel": "Rezepte von Freunden",
+  "merkmale": [
+    "vegetarisch"
+  ],
+  "notiz": null,
+  "widmung": null,
+  "clipart": null,
+  "freigegeben": false,
+  "freund": "Pauline & Jonas",
+  "sortierung": "zz Pauline & Jonas",
+  "gemeinsame_seite": "pauline-jonas",
+  "fotos": [
+    "pauline-jonas-gruppe.jpg",
+    "pauline-jonas-familie.jpg"
+  ],
+  "id": "jonas-reibekuchen",
+  "titel": "Jonas’ Reibekuchen",
+  "reihenfolge": 2,
+  "portionen": 6,
+  "zeit": "ca. 1 Std",
+  "zutaten": [
+    {
+      "menge": "12",
+      "zutat": "große Kartoffeln"
+    },
+    {
+      "menge": "3",
+      "zutat": "Zwiebeln"
+    },
+    {
+      "menge": "8 EL",
+      "zutat": "Mehl"
+    },
+    {
+      "menge": "2",
+      "zutat": "Eier"
+    },
+    {
+      "menge": "",
+      "zutat": "Salz und Pfeffer"
+    },
+    {
+      "menge": "",
+      "zutat": "Öl zum Braten"
+    },
+    {
+      "menge": "",
+      "zutat": "Nach Belieben:"
+    },
+    {
+      "menge": "",
+      "zutat": "Apfelmus, Speck, Schnittlauch, Räucherlachs"
+    }
+  ],
+  "schritte": [
+    "Kartoffeln und Zwiebeln schälen und mit der feinen Reibe oder der Küchenmaschine reiben.",
+    "Wer mag, drückt die geriebenen Kartoffeln vorher in einem Sieb oder Geschirrtuch aus.",
+    "1–2 Eier dazugeben und verrühren, dann Salz, Pfeffer und Mehl zugeben.",
+    "Den Teig portionsweise in einer geölten Pfanne von beiden Seiten goldbraun braten.",
+    "Mit beliebigen „Toppings“ belegen – dann einfach genießen!"
+  ],
+  "geschaetzt": [
+    "portionen",
+    "zeit"
+  ],
+  "quelle": "Handschriftlicher Zettel (Foto von Frederic, 9.12.2026)",
+  "aenderungen": [
+    "Rezept von Jonas (handschriftlicher Zettel), im Buchstil gestrafft",
+    "Titel wie auf dem Zettel: Jonas Reibekuchen"
+  ]
+}

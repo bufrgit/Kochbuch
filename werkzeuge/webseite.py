@@ -76,7 +76,7 @@ def rezeptseite(r):
           "recipeInstructions": [{"@type": "HowToStep", "text": s} for s in r["schritte"]]}
     if minuten(r["zeit"]):
         ld["totalTime"] = f"PT{minuten(r['zeit'])}M"
-    meta = "  ·  ".join([f"{r['portionen']} Portionen", r["zeit"] or "", *r["merkmale"]]).strip(" ·")
+    meta = "  ·  ".join([f"{r['portionen']} {r.get('einheit') or 'Portionen'}", r["zeit"] or "", *r["merkmale"]]).strip(" ·")
     motiv = themen.THEMEN.get(r["kapitel"], {}).get("motiv", "")
     farbe = FARBE.get(r["kapitel"], "#b4572a")
     zl = "".join(f'<li class="grp">{e(z["zutat"].rstrip(":"))}</li>' if ist_gruppe(z)

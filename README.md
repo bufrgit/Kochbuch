@@ -7,9 +7,43 @@ Jede Seite enthält die Zutaten (inkl. Übernahme in die Bring!-Einkaufsliste) u
 
 - `rezepte/` – ein Rezept pro JSON-Datei (Titel, Zutaten, Schritte, Notiz, Quellfoto). Das ist die einzige Datenquelle.
 - `werkzeuge/webseite.py` – erzeugt aus den Rezepten die Webseite: Startseite mit Wochenplan, „Heute kochen“, Rezeptsuche und Einkaufsliste, dazu eine Kochansicht pro Rezept. Das Aussehen steckt in `werkzeuge/web/` (app.css, app.js).
-- `werkzeuge/buch.py` – erzeugt das druckfertige PDF (A5) mit QR-Codes: `python3 werkzeuge/buch.py kochbuch.pdf`
+- `werkzeuge/kochbuch.py` – setzt das ganze Buch im Landhaus-Design (HTML → PDF über Chromium), siehe „Druck bei Blurb“.
+- `werkzeuge/buch.py` – ältere A5-Fassung mit QR-Codes: `python3 werkzeuge/buch.py kochbuch.pdf`
 
 Design-Änderungen passieren nur in den Werkzeugen; die Rezepte müssen dafür nicht neu eingelesen werden.
+
+## Druck bei Blurb (Hardcover 20 × 25 cm)
+
+Ein Befehl erzeugt Innenteil und Umschlag als PDF/X-3:2002 und prüft beide:
+
+    python3 werkzeuge/blurb.py <ausgabe-ordner>
+
+- **Format** (`werkzeuge/kochbuch.py`, oben): Blurb „Standard Hochformat“ 20,32 × 25,4 cm, Beschnitt 3,175 mm oben,
+  unten und außen (Seite 206,375 × 260,35 mm = 585 × 738 pt, wie der Blurb-Rechner es angibt). Das Layout wird per
+  CSS-`zoom` (1,129) auf das Format skaliert. Bund 16,9 mm, außen 14,7 mm, aller Text ≥ 6,35 mm vom Rand.
+- **Farbe** (`werkzeuge/druck.py`): Fließtext und QR-Codes reines Schwarz → 0/0/0/100 (kein Vierfarbschwarz), alles
+  andere über Ghostscript mit FOGRA39 nach CMYK; OutputIntent FOGRA39, keine Transparenzen, Schriften eingebettet.
+- **Schriften**: feste Schnitte in `werkzeuge/schriften/` (siehe LIESMICH dort).
+- **Umschlag** (`werkzeuge/umschlag.py`): Rückseite | Rücken | Vorderseite für Hardcover ImageWrap. Die Maße
+  (Gesamtgröße, Rückenbreite) kommen aus dem Blurb-Rechner und stehen in `MASSE`; bei anderer Seitenzahl oder
+  anderem Papier dort neu eintragen.
+- **Preflight** (`werkzeuge/preflight.py`): Seitenzahl, Seitengröße/TrimBox, PDF/X, Schriften, Farbräume, 100 % K,
+  Transparenz, Bildauflösung, Sicherheitsabstand, Beschnitt, Platzhalter.
+- **Platzhalter**: `FREUNDE_ERWARTET` in `kochbuch.py` hält Seiten für noch fehlende Freunde frei; fehlende Fotos
+  erscheinen als Rahmen „Foto folgt“. Beides meldet der Preflight als Warnung.
+
+Benötigt: `ghostscript`, `poppler-utils`, `qpdf`, `colord-data` (ICC-Profil FOGRA39L), Python `pikepdf pymupdf fonttools`,
+Node `playwright`.
+
+## Kapitel „Rezepte von Freunden“
+
+Ein Rezept pro Freund in `rezepte/` mit `"kapitel": "Rezepte von Freunden"` und zusätzlich `freund` (Name unter dem Titel),
+`fotos` (1–3 Dateinamen), optional `widmung` (Handschrift-Zettel) und `reihenfolge` (bei mehreren Rezepten einer Person).
+Sortiert wird nach dem Namen; mit `sortierung` lässt sich ein Rezept woanders einreihen (Tobi: `"Hanna 9"` = direkt hinter Hanna).
+Die Fotos liegen in `rezepte/fotos/` und werden **nicht** ins (öffentliche) Repo hochgeladen; eine Kopie liegt im
+Projektordner unter `kochbuch/freunde/fotos/`. Fehlt ein Foto, wird es einfach weggelassen (z. B. Beppis Personenfoto, bis es da ist).
+
+Nur das Kapitel als PDF: `python3 werkzeuge/kochbuch.py freunde.pdf --nur "Rezepte von Freunden"`
 
 ## Webseite & Wochenplan (GitHub Pages)
 

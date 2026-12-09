@@ -1,0 +1,74 @@
+{
+  "untertitel": "Kleine Hackbällchen, die im Backofen braun werden",
+  "kapitel": "Rezepte von Freunden",
+  "oberkapitel": "Rezepte von Freunden",
+  "merkmale": [],
+  "notiz": "Tipps von Dana: Tomatenmark statt Ketchup, und lass die Petersilie weg.",
+  "widmung": null,
+  "clipart": null,
+  "geschaetzt": [
+    "portionen"
+  ],
+  "aenderungen": [
+    "Rezept von Dana (Link gaumenfreundin.de), im Buchstil neu formuliert",
+    "Danas Tipps umgesetzt: Tomatenmark statt Ketchup, ohne Petersilie",
+    "Portionen geschätzt (Original: ca. 30 kleine Frikadellen)",
+    "Titel ohne Namen, weil darunter „von …“ steht (Wunsch Frederic)"
+  ],
+  "freigegeben": false,
+  "id": "danas-ofen-frikadellen",
+  "titel": "Ofen-Frikadellen",
+  "freund": "Dana",
+  "portionen": 4,
+  "zeit": "ca. 35 Min",
+  "zutaten": [
+    {
+      "menge": "500 g",
+      "zutat": "Rinderhackfleisch"
+    },
+    {
+      "menge": "½",
+      "zutat": "kleine Zwiebel"
+    },
+    {
+      "menge": "1",
+      "zutat": "Knoblauchzehe"
+    },
+    {
+      "menge": "40 g",
+      "zutat": "Panko (oder Semmelbrösel)"
+    },
+    {
+      "menge": "1",
+      "zutat": "Ei"
+    },
+    {
+      "menge": "40 g",
+      "zutat": "Parmesan, gerieben"
+    },
+    {
+      "menge": "3 EL",
+      "zutat": "Tomatenmark"
+    },
+    {
+      "menge": "1 TL",
+      "zutat": "Salz"
+    },
+    {
+      "menge": "",
+      "zutat": "Pfeffer"
+    }
+  ],
+  "schritte": [
+    "Den Backofen auf 200 °C Ober-/Unterhitze vorheizen und ein Blech mit Backpapier auslegen.",
+    "Zwiebel und Knoblauch sehr fein hacken und in einer Schüssel mit Panko, Ei, Parmesan, Tomatenmark, Salz und Pfeffer verrühren.",
+    "Das Hackfleisch dazugeben und alles mit den Händen gründlich verkneten.",
+    "Etwa 30 gleich große Bällchen formen und mit etwas Abstand auf das Blech setzen, so garen sie gleichmäßig.",
+    "15–20 Minuten backen und nach der Hälfte der Zeit einmal wenden, damit sie rundum schön braun werden."
+  ],
+  "fotos": [
+    "dana-person.jpg",
+    "dana-essen.jpg"
+  ],
+  "quelle": "https://www.gaumenfreundin.de/frikadellen-im-ofen/"
+}

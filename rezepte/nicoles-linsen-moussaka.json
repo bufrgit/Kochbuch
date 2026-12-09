@@ -1,0 +1,108 @@
+{
+  "untertitel": "Vegetarisch, mit cremiger Cashew-Béchamel",
+  "kapitel": "Rezepte von Freunden",
+  "oberkapitel": "Rezepte von Freunden",
+  "merkmale": [
+    "vegetarisch"
+  ],
+  "notiz": "Nicole sagt: Obwohl „unser“ Rezept eigentlich wäre: Ofenkäse mit Salami-Peitschen im Glas.",
+  "widmung": null,
+  "clipart": null,
+  "geschaetzt": [
+    "portionen",
+    "zeit"
+  ],
+  "aenderungen": [
+    "Rezept von Nicole (eigener Text), im Buchstil gestrafft",
+    "Zutatenliste aus Nicoles Screenshots übernommen",
+    "Titel ohne Namen, weil darunter „von …“ steht (Wunsch Frederic)"
+  ],
+  "freigegeben": false,
+  "id": "nicoles-linsen-moussaka",
+  "titel": "Linsen-Moussaka",
+  "freund": "Nicole",
+  "portionen": 4,
+  "zeit": "ca. 1 ½ Std",
+  "zutaten": [
+    {
+      "menge": "200 g",
+      "zutat": "rote Linsen"
+    },
+    {
+      "menge": "170 g",
+      "zutat": "Cashewkerne"
+    },
+    {
+      "menge": "500 g",
+      "zutat": "Auberginen"
+    },
+    {
+      "menge": "140 g",
+      "zutat": "Hartkäse, z. B. Parmesan"
+    },
+    {
+      "menge": "30 g",
+      "zutat": "Olivenöl und etwas zum Einfetten"
+    },
+    {
+      "menge": "200 g",
+      "zutat": "Zwiebeln"
+    },
+    {
+      "menge": "3",
+      "zutat": "Knoblauchzehen"
+    },
+    {
+      "menge": "1",
+      "zutat": "Paprika (ca. 150 g)"
+    },
+    {
+      "menge": "400 g",
+      "zutat": "stückige Tomaten (Dose)"
+    },
+    {
+      "menge": "120 ml",
+      "zutat": "Rotwein"
+    },
+    {
+      "menge": "1 EL",
+      "zutat": "Oregano, getrocknet"
+    },
+    {
+      "menge": "1 TL",
+      "zutat": "Ingwer, gemahlen"
+    },
+    {
+      "menge": "2 TL",
+      "zutat": "Salz"
+    },
+    {
+      "menge": "½ TL",
+      "zutat": "schwarzer Pfeffer"
+    },
+    {
+      "menge": "¼ TL",
+      "zutat": "Muskat"
+    },
+    {
+      "menge": "1,3 l",
+      "zutat": "Wasser"
+    }
+  ],
+  "schritte": [
+    "Die roten Linsen in einer Schüssel mit 500 ml Wasser verrühren und beiseitestellen. Die Cashews in einer zweiten Schüssel mit 500 ml Wasser bedecken und 30–60 Minuten einweichen.",
+    "Die Auberginen in etwa 1 cm dicke Scheiben schneiden und im Dämpfeinsatz zugedeckt 15–20 Minuten weich dämpfen, oder in etwas Olivenöl von beiden Seiten anbraten.",
+    "Den Käse fein reiben: 60 g für die Béchamel, den Rest zum Überbacken.",
+    "Zwiebeln, Knoblauch und Paprika klein würfeln. Zwiebeln und Knoblauch im Olivenöl glasig dünsten, Paprika und Tomaten dazugeben und einige Minuten mitbraten.",
+    "Rotwein, Oregano, Ingwer, 1 ¾ TL Salz und den Pfeffer zugeben und zugedeckt bei mittlerer Hitze etwa 20 Minuten köcheln lassen, ab und zu umrühren.",
+    "Die Linsen abgießen, gründlich abspülen, zur Sauce geben und 8–10 Minuten weiterköcheln, bis sie gar sind. Bei Bedarf etwas Wasser ergänzen.",
+    "Für die Cashew-Béchamel die Cashews abgießen und mit 300 ml frischem Wasser, 60 g Käse, ¼ TL Salz und dem Muskat im Mixer oder mit dem Pürierstab ganz glatt pürieren.",
+    "Den Ofen auf 200 °C Ober-/Unterhitze vorheizen. Eine Auflaufform (ca. 30 × 20 cm) ölen, erst die Auberginen, dann das Linsengemüse einschichten. Die Béchamel darübergießen und mit dem restlichen Käse bestreuen.",
+    "Etwa 30 Minuten goldbraun backen, kurz abkühlen lassen und in Stücke schneiden."
+  ],
+  "fotos": [
+    "nicole-person.jpg",
+    "nicole-essen.jpg"
+  ],
+  "quelle": "Google-Doc im Drive-Ordner Freunde/Nicole"
+}

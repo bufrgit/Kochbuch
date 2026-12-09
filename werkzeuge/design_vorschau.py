@@ -20,14 +20,16 @@ def load(i): return json.load(open(f"{ROOT}/rezepte/{i}.json", encoding="utf-8")
 def zutaten(r):
     out = []
     for z in r["zutaten"]:
-        if not z["menge"] and z["zutat"].endswith(":"):
+        if z.get("zeile"):  # ganze Zeile ohne Mengenspalte (kompakte Liste im Buch)
+            out.append(f'<li class="zeile">{e(z["zutat"])}</li>')
+        elif not z["menge"] and z["zutat"].endswith(":"):
             out.append(f'<li class="grp">{e(z["zutat"][:-1])}</li>')
         else:
             out.append(f'<li><span class="m">{e(z["menge"])}</span><span class="n">{e(z["zutat"])}</span></li>')
     return "\n".join(out)
 
 def meta(r):
-    p = r["portionen"]; p = f"{p} Portionen" if isinstance(p, int) or (p and str(p).isdigit()) else (p or "")
+    p = r["portionen"]; p = f"{p} {r.get('einheit') or 'Portionen'}" if isinstance(p, int) or (p and str(p).isdigit()) else (p or "")
     return [x for x in [p, r.get("zeit")] + r.get("merkmale", []) if x]
 
 def page(r, nr, variant):
