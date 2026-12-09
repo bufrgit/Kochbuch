@@ -15,6 +15,7 @@ OBER = [  # Reihenfolge, Farbe, Spruch
     ("Rezepte von Freunden", "#b8653f", ["Rezepte von Freunden"], "Gekocht und geteilt von lieben Menschen"),
 ]
 FREUNDE = "Rezepte von Freunden"
+NOTIZSEITEN = 2  # "Notizen & eigene Rezepte" am Buchende (hält die Seitenzahl gerade und den Umschlag passend)
 FREUNDE_ERWARTET = 10  # so viele Personen kommen ins Kapitel; fehlende bekommen bis dahin eine Platzhalterseite am Kapitelende
 PRIVAT = os.path.join(ROOT, "rezepte", "privat")  # Einleitung (Brief + Fotos) und Umschlagfotos; ebenfalls nicht im Repo
 FOTOS = os.path.join(ROOT, "rezepte", "fotos")  # Fotos der Freunde; bewusst nicht im (öffentlichen) Repo, siehe .gitignore
@@ -79,7 +80,7 @@ def format_css():
 @page{{size:{PDF_B:.3f}mm {PDF_H:.3f}mm;margin:0}}
 .page{{width:{BASIS_B}mm;height:{BASIS_H:.4f}mm;zoom:{Z:.6f};margin:{b:.4f}mm {b:.4f}mm {b:.4f}mm {bi:.4f}mm;overflow:clip;overflow-clip-margin:{b:.4f}mm}}
 .page:nth-of-type(even){{margin:{b:.4f}mm {bi:.4f}mm {b:.4f}mm {b:.4f}mm}}
-.rz.su,.toc:nth-of-type(odd){{padding-left:{BUND}mm;padding-right:{AUSSEN}mm}}.rz.sg,.toc:nth-of-type(even){{padding-right:{BUND}mm;padding-left:{AUSSEN}mm}}
+.rz.su,.notizen.su,.toc:nth-of-type(odd){{padding-left:{BUND}mm;padding-right:{AUSSEN}mm}}.rz.sg,.notizen.sg,.toc:nth-of-type(even){{padding-right:{BUND}mm;padding-left:{AUSSEN}mm}}
 .rz.sg .motiv{{right:{BUND + 1}mm}}
 .reg.r{{right:-{b:.4f}mm;padding-right:{b + 5.8:.4f}mm;width:{b + 9.8:.4f}mm}}.reg.l{{left:-{b:.4f}mm;padding-left:{b + 5.8:.4f}mm;width:{b + 9.8:.4f}mm}}
 .nr{{bottom:7mm}}
@@ -131,6 +132,10 @@ BUCH_CSS = """
 .mitfotos .motiv{display:none}
 .gross{margin:7mm 0 0 6mm;width:max-content;background:#fff;padding:1.6mm 1.6mm 6mm;box-shadow:0 .35mm 0 #d9cdbd;transform:rotate(1.8deg)}
 .zut li.zeile{display:block}
+.notizen{background:#fbf5ea;color:#3a2e26;padding-top:16mm}
+.notizen h1{font:700 22pt Caveat,cursive;color:#b4572a;margin:0 0 4mm}
+.notizen .zl{height:6.6mm;border-bottom:.3mm solid #c9b08c}
+.notizen .nr{font:italic 8pt Fraunces,serif;color:#7d6b5c}
 .gross img{height:56mm;width:auto;display:block}
 /* KI-Bilder der eigenen Rezepte: gerade, weiß gerahmt (bewusst keine Polaroids wie bei den Freunden) */
 .ki{margin:0;background:#fff;padding:1.1mm;box-shadow:0 .35mm 0 #d9cdbd;flex:none}
@@ -282,6 +287,8 @@ def build(out, toc_pages=2, nur=None):
         if o == FREUNDE:  # noch fehlende Freundes-Seiten freihalten, damit Seitenzahl und Umschlag schon stimmen
             for _ in range(FREUNDE_ERWARTET - len({r.get("freund") for r in by.get(FREUNDE, [])})):
                 plan.append(("platzhalter", None, nr)); nr += 1
+    for k in range(NOTIZSEITEN):
+        plan.append(("notiz", k, nr)); nr += 1
 
     css_parts, pages = [], []
     pages.append(f'''<section class="page titel"><div class="kranz">{"".join(motiv(k) for k in ["Pfanne & Co","Suppen","Pasta","Fisch","Salate, Dips & Saucen","Kuchen & Backen","Desserts","Getränke"])}</div>
@@ -313,6 +320,9 @@ def build(out, toc_pages=2, nur=None):
     for typ, x, n in plan:
         if typ == "leer":
             pages.append('<section class="page leer"></section>')
+        elif typ == "notiz":
+            kopf = '<h1>Notizen &amp; eigene Rezepte</h1>' if x == 0 else ''
+            pages.append(f'<section class="page notizen {"su" if n % 2 else "sg"}">{kopf}{"<div class=zl></div>" * (24 if x == 0 else 28)}<div class="nr">{n}</div></section>')
         elif typ == "platzhalter":
             pages.append(f'<section data-ober="{e(FREUNDE)}" data-platzhalter="1" class="page platzhalter"><div><b>PLATZHALTER</b><br>'
                          f'Hier kommt noch das Rezept einer weiteren Person.<br>Vor dem Druck ersetzen!</div><div class="nr">{n}</div></section>')
