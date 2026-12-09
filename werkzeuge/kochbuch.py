@@ -24,7 +24,7 @@ KI = os.path.join(ROOT, "rezepte", "ki-bilder")
 KI_LAYOUT = os.environ.get("KI_LAYOUT", "oben")  # "oben": 4:3-Foto rechts neben dem Titel; "unten": Streifen über volle Breite am Seitenende
 TOC_ZEILEN = 46
 REGISTER = {"Pfanne & Co": "Pfanne", "Herzhaft gebacken": "Gebacken", "Salate, Dips & Saucen": "Salate", "Kuchen & Backen": "Kuchen", "Weihnachtsbäckerei": "Advent", FREUNDE: "Freunde"}
-ZWEISEITIG = {"gebratene-nudeln-mit-knusprigem-haehnchen": (4, "Ausbackteig:"), "apfel-pudding-kuchen-mit-streuseln": (4, "Für die Streusel:")}  # Einträge pro Inhaltsverzeichnis-Seite (2 Spalten)
+ZWEISEITIG = {"apfel-pudding-kuchen-mit-streuseln": (4, "Für die Streusel:")}  # Einträge pro Inhaltsverzeichnis-Seite (2 Spalten)
 
 
 def rezepte():
@@ -129,6 +129,9 @@ BUCH_CSS = """
 .von{font:700 15pt Caveat,cursive;color:#b8653f;margin-top:.5mm}
 .kopf{display:flex;gap:5mm;align-items:center}.kopf .kt{flex:1;min-width:0}.page.landhaus .kopf h1{padding-right:0;font-size:21pt}
 .mitfotos .motiv{display:none}
+.gross{margin:7mm 0 0 6mm;width:max-content;background:#fff;padding:1.6mm 1.6mm 6mm;box-shadow:0 .35mm 0 #d9cdbd;transform:rotate(1.8deg)}
+.zut li.zeile{display:block}
+.gross img{height:56mm;width:auto;display:block}
 /* KI-Bilder der eigenen Rezepte: gerade, weiß gerahmt (bewusst keine Polaroids wie bei den Freunden) */
 .ki{margin:0;background:#fff;padding:1.1mm;box-shadow:0 .35mm 0 #d9cdbd;flex:none}
 .ki img,.ki div{display:block;width:100%;height:100%;object-fit:cover}
@@ -185,7 +188,7 @@ function splitToc(){let pg=document.querySelector('.toc'),n=1;if(!pg){console.lo
 document.fonts.ready.then(()=>{splitToc();for(const pg of document.querySelectorAll('.page.rz')){
  const L=pg.querySelector('.left'),R=pg.querySelector('.right'),q=pg.querySelector('.qr');
  const unten=c=>c.lastElementChild?c.lastElementChild.getBoundingClientRect().bottom:0;
- if(q)(pg.classList.contains('mitfotos')?(unten(R)<unten(L)?R:L):(R.scrollHeight<L.scrollHeight?R:L)).appendChild(q);
+ if(q&&!pg.classList.contains('qrlinks'))(pg.classList.contains('mitfotos')?(unten(R)<unten(L)?R:L):(R.scrollHeight<L.scrollHeight?R:L)).appendChild(q);
  const limit=pg.getBoundingClientRect().bottom-pg.querySelector('.nr').offsetHeight-28;
  let fs=parseFloat(getComputedStyle(pg).fontSize);
  const low=()=>Math.max(L.getBoundingClientRect().bottom,R.getBoundingClientRect().bottom);
@@ -325,6 +328,8 @@ def build(out, toc_pages=2, nur=None):
             pages.append(f'<section data-ober="{e(o)}" class="page trenn" style="background:{farbe};--bg:{farbe}"><div class="k">Kapitel {[a[0] for a in OBER].index(o) + 1}</div><h1>{e(o)}</h1><div class="spruch">{e(spruch)}</div><ul>{li}</ul><div class="nr">{n}</div></section>')
         else:
             r = x; sel = f'.s{n}'
+            if r.get("druck_zutaten"):  # kompaktere Zutatenliste nur fürs Buch (Webseite/Bring! nutzen weiter "zutaten")
+                r = dict(r, zutaten=r["druck_zutaten"])
             c, t = themen.css(r["kapitel"], sel); css_parts.append(c)
             p = d.page(r, n, "landhaus").replace('<section class="page landhaus', f'<section data-ober="{e(r["oberkapitel"])}" data-id="{r["id"]}" class="page rz {"su" if n % 2 else "sg"} landhaus s{n}', 1)
             if r.get("freund"):
@@ -341,6 +346,9 @@ def build(out, toc_pages=2, nur=None):
                         art += " quer"  # nur Querformate (z. B. Gruppenfoto): Rahmen 4:3 statt hoch/quadratisch
                     p = p.replace('<div class="cols">', f'</div><div class="fotos{art}">{figs}</div></div><div class="cols">', 1)
                     p = p.replace('class="page rz', 'class="page mitfotos rz', 1)
+                if r.get("foto_gross") and os.path.exists(os.path.join(FOTOS, r["foto_gross"])):  # ein Foto zusätzlich groß unter der Zubereitung
+                    p = p.replace('</ol>', f'</ol><figure class="gross"><img src="file://{os.path.join(FOTOS, r["foto_gross"])}"></figure>', 1)
+                    p = p.replace('class="page ', 'class="page qrlinks ', 1)  # QR-Code bleibt links unter den Zutaten
                 if r.get("widmung"):
                     p = p.replace('</ol>', f'</ol><div class="widm">{e(r["widmung"])}</div>', 1)
             if not r.get("freund") and os.path.isdir(KI) and not r.get("_fort"):

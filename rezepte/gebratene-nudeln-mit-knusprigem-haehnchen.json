@@ -151,5 +151,77 @@
     "Zutaten-Zusätze wie „(Marinade)“ als Zwischenüberschriften gruppiert"
   ],
   "freigegeben": false,
-  "oberkapitel": "Herzhaftes"
+  "oberkapitel": "Herzhaftes",
+  "druck_zutaten": [
+    {
+      "menge": "2",
+      "zutat": "Hähnchenbrüste"
+    },
+    {
+      "menge": "250 g",
+      "zutat": "Mie-Nudeln"
+    },
+    {
+      "menge": "1 Stange",
+      "zutat": "Lauch"
+    },
+    {
+      "menge": "2",
+      "zutat": "Karotten"
+    },
+    {
+      "menge": "1",
+      "zutat": "Zwiebel"
+    },
+    {
+      "menge": "2",
+      "zutat": "Eier"
+    },
+    {
+      "menge": "200 g",
+      "zutat": "Mungbohnenkeimlinge"
+    },
+    {
+      "menge": "4 EL",
+      "zutat": "Sojasauce"
+    },
+    {
+      "menge": "3 TL",
+      "zutat": "Öl"
+    },
+    {
+      "menge": "2 TL",
+      "zutat": "Sesamöl"
+    },
+    {
+      "menge": "je 1 TL",
+      "zutat": "Zucker, gekörnte Brühe"
+    },
+    {
+      "menge": "½ TL",
+      "zutat": "weißer Pfeffer"
+    },
+    {
+      "menge": "",
+      "zutat": "Öl zum Frittieren"
+    },
+    {
+      "menge": "",
+      "zutat": "Marinade:"
+    },
+    {
+      "menge": "",
+      "zutat": "3 EL Sojasauce, je 1 TL Honig, brauner Zucker, Sesamöl, Salz und Pfeffer, 1 gepresste Knoblauchzehe, 2 cm frisch geriebener Ingwer",
+      "zeile": true
+    },
+    {
+      "menge": "",
+      "zutat": "Ausbackteig:"
+    },
+    {
+      "menge": "",
+      "zutat": "je 4 EL Mehl und Maisstärke, 1 TL Backpulver, 1 Prise Salz, 150 ml eiskaltes Wasser, 1 EL Öl",
+      "zeile": true
+    }
+  ]
 }
