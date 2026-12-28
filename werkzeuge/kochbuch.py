@@ -30,6 +30,7 @@ ZWEISEITIG = {"apfel-pudding-kuchen-mit-streuseln": (4, "Für die Streusel:")}  
 
 def rezepte():
     alle = [json.load(open(f, encoding="utf-8")) for f in glob.glob(f"{ROOT}/rezepte/*.json")]
+    alle = [r for r in alle if not r.get("nur_web")]  # neue Rezepte nur für die Webseite, das Buch ist gedruckt
     by = {}
     for r in alle:
         by.setdefault(r["kapitel"], []).append(r)
