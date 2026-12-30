@@ -14,7 +14,7 @@
 
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 var(--serif)}
-main{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+main{max-width:760px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
 a{color:inherit}
 button{font:inherit;color:inherit}
 [hidden]{display:none!important}
@@ -60,7 +60,9 @@ h2{font:700 26px/1.1 var(--hand);color:var(--acc);margin:26px 0 8px}
 .tagblock.ist-heute{background:var(--heute)}
 .karte{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:4px 4px 10px 14px;box-shadow:var(--shadow)}
 .kz{display:flex;align-items:center;gap:6px}
-.karte a{flex:1;min-width:0;text-decoration:none;font:600 18px/1.25 var(--serif);padding:8px 0 6px}
+.karte a{flex:1;min-width:0;text-decoration:none;font:600 18px/1.25 var(--serif);padding:8px 0 6px;display:flex;gap:12px;align-items:center}
+.karte .kt{min-width:0}
+.mini{width:56px;height:42px;border-radius:8px;object-fit:cover;flex:none;background:var(--zettel)}
 .karte a small{display:block;font:12.5px var(--sans);color:var(--soft);font-weight:400;margin-top:2px}
 .weg{background:none;border:0;color:var(--soft);font:26px/1 var(--sans);width:44px;height:44px;cursor:pointer;border-radius:50%;flex:none}
 .weg:hover{color:var(--acc)}
@@ -75,11 +77,71 @@ h2{font:700 26px/1.1 var(--hand);color:var(--acc);margin:26px 0 8px}
   font:600 15px var(--sans);padding:12px 18px;border-radius:999px;z-index:50;box-shadow:0 6px 20px #0003;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px)}
 .toast a{color:var(--paper)}
 
+/* Leiste unten */
+.leiste{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);
+  padding:4px 8px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px #0000000d}
+.leiste a{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font:600 12px var(--sans);color:var(--soft);text-decoration:none;border-radius:12px}
+.leiste svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.leiste a[aria-current=page]{color:var(--acc)}
+.leiste a[aria-current=page] svg{fill:var(--heute)}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+
+/* Rezepte: Suche, Kapitel-Filter, Kacheln */
+.suche{position:sticky;top:0;z-index:5;background:var(--paper);padding:12px 0 8px;margin-top:8px;display:flex;gap:8px;align-items:center}
+.suche input{flex:1;min-width:0;height:48px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);padding:0 18px;font:16px var(--sans);outline:none;-webkit-appearance:none;appearance:none}
+.suche input:focus{border-color:var(--acc)}
+.suche input::-webkit-search-cancel-button{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin:0 -16px;padding-inline:16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font:600 14px var(--sans);color:var(--soft);cursor:pointer;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.anzahl{font:14px var(--sans);color:var(--soft);margin:8px 0}
+.kapitel h2{color:var(--k);display:flex;align-items:baseline;gap:8px}
+.kapitel h2 small{font:600 13px var(--sans);color:var(--soft)}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.kachel{position:relative;display:flex;flex-direction:column;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.kb{display:block;width:100%;aspect-ratio:4/3;height:auto;object-fit:cover;background:var(--zettel)}
+.ohne{display:grid;place-items:center;background:color-mix(in srgb,var(--k) 14%,var(--paper))}
+.ohne svg{width:60%;height:60%;opacity:.9}
+.mini.ohne svg{width:80%;height:80%}
+.kn{font:600 15.5px/1.25 var(--serif);padding:8px 10px 0}
+.kachel small{font:12.5px var(--sans);color:var(--soft);padding:2px 10px 10px;margin-top:auto}
+.kherz{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:var(--card);color:var(--acc);display:grid;place-items:center;font:16px/1 var(--sans);box-shadow:0 1px 4px #0002}
+
 /* Rezeptseite (Kochansicht) */
 .rezept{position:relative}
-.rezept .motiv{position:absolute;top:22px;right:12px;width:84px;height:84px;opacity:.85}
-.rezept h1{padding-right:90px}
-a.zurueck{font:600 14px var(--sans);color:var(--soft);text-decoration:none;display:inline-block;margin-bottom:16px}
+.rezept .motiv{position:absolute;top:calc(64px + env(safe-area-inset-top));right:12px;width:84px;height:84px;opacity:.85}
+.rezept:not(.mit-foto) h1{padding-right:90px}
+.oben{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+a.zurueck{font:600 14px var(--sans);color:var(--soft);text-decoration:none;display:inline-block;padding:10px 0}
+.herz svg{width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}
+.herz[aria-pressed=true] svg{fill:var(--acc)}
+.foto{margin:0 -16px 16px;aspect-ratio:4/3;max-height:52vh;overflow:hidden;background:var(--zettel)}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+@media (min-width:700px){.foto{margin:0 0 18px;border-radius:18px}}
+.von{font:500 24px/1.2 var(--hand);color:var(--soft);margin:2px 0 0}
+.portionen{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.portionen output{font:600 16px var(--sans);min-width:120px;text-align:center}
+button.link{background:none;border:0;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer}
+
+/* Kochmodus */
+.km-offen,.km-offen body{overflow:hidden}
+.km{position:fixed;inset:0;z-index:60;background:var(--paper);display:flex;flex-direction:column;
+  padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.km-kopf{display:flex;align-items:center;gap:12px;max-width:760px;width:100%;margin:0 auto}
+.km-kopf>div{flex:1;min-width:0}
+.km-titel{font:600 18px/1.2 var(--serif);margin:4px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.km-balken{height:6px;background:var(--line);border-radius:3px;margin:12px auto 0;max-width:760px;width:100%;overflow:hidden}
+.km-balken i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.km-zut{max-width:760px;width:100%;margin:10px auto 0;max-height:40vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+.km-pz{font:600 14px var(--sans);color:var(--soft);margin:8px 0 0}
+.km-mitte{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;max-width:760px;width:100%;margin:0 auto;padding:16px 0}
+.km-nr{font:700 30px/1 var(--hand);color:var(--acc);margin:0 0 10px}
+.km-text{font:400 clamp(22px,5.6vw,32px)/1.45 var(--serif);margin:0}
+.km-wach{text-align:center;margin:0 0 10px}
+.km-fuss{display:grid;grid-template-columns:1fr 2fr;gap:12px;max-width:760px;width:100%;margin:0 auto}
+.km-fuss .btn{min-height:56px;font-size:17px}
+.km-fuss .btn:disabled{opacity:.4}
 .grid{display:grid;grid-template-columns:minmax(220px,1fr) 1.6fr;gap:28px}
 @media (max-width:700px){.grid{grid-template-columns:1fr;gap:6px}}
 .grid h2{margin-top:6px}
@@ -94,4 +156,4 @@ ol.schritte li.done{opacity:.4;text-decoration:line-through}
 .note{font:500 22px/1.25 var(--hand);background:var(--zettel);padding:12px 16px;transform:rotate(-1deg);margin-top:18px;box-shadow:var(--shadow)}
 .hinweis{font:13.5px var(--sans);color:var(--soft);margin-top:8px}
 
-@media print{.actions,.toast{display:none!important}body{background:#fff}}
+@media print{.actions,.toast,.leiste,.portionen,.oben,.hinweis{display:none!important}body{background:#fff}main{padding:0}}
