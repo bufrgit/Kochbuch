@@ -107,7 +107,8 @@ def freunde_fotos(r):
     if not r.get("freund"):
         return ""
     namen = [os.path.splitext(f)[0] + ".jpg" for f in r.get("fotos", []) + ([r["foto_gross"]] if r.get("foto_gross") else [])]
-    namen = [n for n in dict.fromkeys(namen) if os.path.exists(os.path.join(BILDER, "freunde", n))]
+    kopf = os.path.splitext(r.get("web_bild") or "")[0] + ".jpg"  # steht schon oben als Kopfbild
+    namen = [n for n in dict.fromkeys(namen) if n != kopf and os.path.exists(os.path.join(BILDER, "freunde", n))]
     if not namen:
         return ""
     return (f'<div class="freunde-fotos" role="list" aria-label="Fotos von {e(r["freund"])}">'

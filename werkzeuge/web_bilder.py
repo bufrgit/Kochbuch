@@ -8,6 +8,8 @@ Ergebnis: bilder/<id>.jpg (800 px breit, für die Rezeptseite) und bilder/klein/
 
 --freunde: die Fotos der Freunde (Felder "fotos" und "foto_gross" der Freunde-Rezepte, z. B. aus
 kochbuch/freunde/fotos) nach bilder/freunde/<datei>.jpg, längste Seite 1000 px, sonst unverändert.
+Steht im Rezept "web_bild" (ein Essensfoto der Freunde), wird daraus auch das Kopfbild bilder/<id>.jpg
+(mittig auf 4:3 zugeschnitten), statt eines KI-Bildes; in der Bildleiste erscheint es dann nicht noch einmal.
 Achtung: die Seite ist öffentlich, jeder mit dem Link sieht diese Fotos.
 """
 import glob, json, os, sys
@@ -30,6 +32,15 @@ if sys.argv[1] == "--freunde":
             im.thumbnail((1000, 1000), Image.LANCZOS)
             im.save(os.path.join(ZIEL, os.path.splitext(name)[0] + ".jpg"), "JPEG", quality=74, optimize=True, progressive=True)
             n += 1
+            if name == r.get("web_bild"):  # aus dem Original (volle Auflösung) mittig 4:3 zuschneiden
+                k = ImageOps.exif_transpose(Image.open(q)).convert("RGB")
+                b, h = k.size
+                w, hh = (b, round(b * 3 / 4)) if b * 3 <= h * 4 else (round(h * 4 / 3), h)
+                k = k.crop(((b - w) // 2, (h - hh) // 2, (b - w) // 2 + w, (h - hh) // 2 + hh))
+                for breite, ziel, qq in ((800, f"bilder/{r['id']}.jpg", 72), (360, f"bilder/klein/{r['id']}.jpg", 68)):
+                    kk = k.resize((breite, breite * 3 // 4), Image.LANCZOS)
+                    kk.save(os.path.join(ROOT, ziel), "JPEG", quality=qq, optimize=True, progressive=True)
+                print("Kopfbild aus Freunde-Foto:", r["id"], "<-", name)
     print(n, "Freunde-Fotos ->", ZIEL)
     sys.exit()
 QUELLE = sys.argv[1]
