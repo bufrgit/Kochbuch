@@ -187,8 +187,11 @@ MANIFEST = {
     # "standalone": vom Startbildschirm aus läuft das Kochbuch wie eine eigene App (ohne Adressleiste).
     # Der Wochenplan liegt im Online-Speicher, deshalb sieht die App auch Rezepte, die in Safari/Chrome gescannt wurden.
     "id": "./", "display": "standalone", "orientation": "portrait", "background_color": "#fbf5ea", "theme_color": "#b4572a",
+    # Symbol: Kochtopf mit Herz. „maskable“ = randlos, damit Android es selbst rund/eckig zuschneiden kann.
     "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"},
-              {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+              {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+              {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+              {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
               {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}],
     "shortcuts": [{"name": "Wochenplan", "url": "./"}, {"name": "Rezepte", "url": "./#rezepte"},
                   {"name": "Favoriten", "url": "./#favoriten"}],
