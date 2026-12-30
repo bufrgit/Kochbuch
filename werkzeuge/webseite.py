@@ -21,7 +21,7 @@ from urllib.parse import quote
 HIER = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HIER)
 sys.path.insert(0, HIER)
-import themen
+import themen, vorrat
 from kochbuch import OBER, TITEL
 
 BASE = "https://bufrgit.github.io/Kochbuch/"  # so steht es in den QR-Codes im Buch
@@ -108,6 +108,8 @@ def rezeptseite(r):
           "recipeInstructions": [{"@type": "HowToStep", "text": s} for s in r["schritte"]]}
     if minuten(r["zeit"]):
         ld["totalTime"] = f"PT{minuten(r['zeit'])}M"
+    # Vorrat (Salz, Pfeffer, Öl …, siehe werkzeuge/vorrat.txt) nicht an Bring! – im Rezept steht er weiter
+    ld["recipeIngredient"] = [b for b in map(vorrat.bring_zutat, ld["recipeIngredient"]) if b]
     if r["id"] in HAT_BILD:
         ld["image"] = BASE + "bilder/" + r["id"] + ".jpg"
     basis, einheit = zahl_portionen(r)
