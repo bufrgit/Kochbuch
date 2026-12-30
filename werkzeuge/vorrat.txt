@@ -1,0 +1,25 @@
+# Vorrat: Zutaten, die man eh zu Hause hat. Sie stehen weiter im Rezept, kommen aber nie auf die Bring!-Liste.
+# Eine Zutat pro Zeile, genau so, wie sie im Rezept heißt (Groß/klein egal). Mengen, „etwas“, „zum Braten“ u. Ä.
+# werden beim Vergleich ignoriert. Bewusst NICHT hier (also weiter auf Bring!): Kräuter-/Knoblauchsalz, Sesam-/Kokosöl,
+# Puder-/Vanille-/brauner Zucker, Fond (Rinder-, Wild-), Balsamico, Kräuter-/Reis-/Rotweinessig, Paprika …
+
+Salz
+Meersalz
+Jodsalz
+Pfeffer
+schwarzer Pfeffer
+weißer Pfeffer
+Öl
+neutrales Öl
+Olivenöl
+Sonnenblumenöl
+Rapsöl
+Zucker
+Brühe
+kalte Brühe
+gekörnte Brühe
+Gemüsebrühe
+Hühnerbrühe
+Fleischbrühe
+Rinderbrühe
+Essig
