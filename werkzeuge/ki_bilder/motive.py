@@ -1,7 +1,7 @@
 """Bildbeschreibungen (englisch, für das KI-Modell) zu jedem eigenen Rezept.
 
 Jeder Eintrag: rezept-id -> (motiv, ansicht). ansicht: "45" = schräg von vorn (Standard), "oben" = von oben (Flatlay),
-"seite" = auf Augenhöhe (Gläser, Torten im Anschnitt). Das Kapitel "Rezepte von Freunden" bekommt keine KI-Bilder.
+"seite" = auf Augenhöhe (Gläser, Torten im Anschnitt). Die Freunde-Rezepte bekommen ihr KI-Bild nur für die App, im Buch bleiben dort die Fotos der Freunde.
 Der gemeinsame Bildstil steht in ki_bilder.py (STIL), damit alle Bilder zusammenpassen.
 """
 
@@ -152,4 +152,20 @@ MOTIVE = {
     "mexikaner": ("Mexikaner shots: small shot glasses with spicy red tomato drink, a dash of pepper on top.", "seite"),
     "nimm2-schnaps": ("Fruity orange-yellow candy liqueur in small shot glasses and a glass bottle, colorful fruit hard candies beside it.", "seite"),
     "solero-schnaps": ("Creamy pale yellow passion fruit yogurt liqueur in small glasses and a bottle, a halved passion fruit beside it.", "seite"),
+    # --- Silvester (nur App) ---
+    "rehkeule-silvester": ("Festive German venison roast dinner on a white plate: three slices of braised venison leg, pink-brown inside, generously covered with glossy dark brown red-wine cream gravy, a spoonful of lingonberries beside them, golden buttered spätzle egg noodles and a portion of finely shredded apple red cabbage.", "45"),
+    "rinderbraten-silvester": ("German pot roast dinner on a white plate: three slices of tender braised beef with glossy brown cream gravy, two round potato dumplings (Klöße) topped with golden buttered breadcrumbs, and a portion of finely shredded apple red cabbage.", "45"),
+    # --- Rezepte von Freunden (nur App) ---
+    "alex-salbei-nudeln": ("Creamy tagliatelle in a pale golden butter-cream-parmesan sauce in a wide white pasta bowl, topped with crispy fried whole sage leaves, freshly grated parmesan and cracked black pepper, a few fresh sage leaves beside the bowl.", "45"),
+    "alis-lahmacun": ("Turkish lahmacun: two very thin round flatbreads thinly and evenly covered with a spicy red minced beef, tomato and pepper topping, edges lightly browned, on a large round plate, lemon wedges and fresh flat-leaf parsley on top and beside them.", "45"),
+    "beppis-heidelbeerkuchen": ("Blueberry loaf cake: a rectangular lemon-almond loaf cake studded with whole blueberries, with a white lemon icing on top that is tinted slightly purple by the berries, one slice cut off and lying in front showing the moist yellow crumb with blueberries, on a cake plate.", "45"),
+    "danas-ofen-frikadellen": ("About fifteen small round oven-baked German meatballs, browned all over, piled in a white ceramic bowl, garnished with a sprig of curly parsley, a small bowl of mustard beside it.", "45"),
+    "hannas-moussaka": ("Greek moussaka: a square portion cut from the baking dish on a plate, showing clear layers of sliced potatoes, fried aubergine and minced meat tomato sauce under a thick golden-brown béchamel crust, the baking dish with the rest of the moussaka behind it.", "45"),
+    "hannas-schokomuffins": ("Dark chocolate muffins in paper liners with high domed tops, sprinkled with chunks of dark chocolate that have melted slightly, on a plate, one muffin broken open showing the moist chocolate inside.", "45"),
+    "jonas-reibekuchen": ("German potato pancakes (Reibekuchen): several round, flat, crispy golden-brown grated potato fritters with lacy edges stacked on a plate, a small bowl of apple sauce beside them and a sprinkle of chives.", "45"),
+    "julias-kartoffel-wrap-deluxe": ("Potato wrap: a large flat sheet of thin overlapping potato slices baked crisp with melted golden cheese, folded around rocket, cucumber, tomato and grilled chicken strips with a creamy white dressing, cut in half on a wooden board.", "45"),
+    "nicoles-linsen-moussaka": ("Vegetarian lentil moussaka in a rectangular teal ceramic baking dish: golden-brown bubbly cheese-topped creamy béchamel crust, one portion cut out showing layers of aubergine and red lentil tomato vegetable sauce, the portion on a plate in front.", "45"),
+    "pauline-jonas-brownies": ("Fudgy chocolate brownies cut into squares with a shiny crackly top and chopped walnuts inside, stacked on a plate, a few walnut halves beside them.", "45"),
+    "timos-nudelrosetten": ("Spaghetti carbonara muffins: six small golden baked nests of twirled spaghetti with bacon bits, peas and melted parmesan, baked in parchment paper muffin liners, a fresh basil leaf on each, on a tray.", "45"),
+    "tobis-crunchy-chicken-burger": ("Crunchy chicken burger: a toasted brioche bun with a thick crispy cornflake-crusted chicken fillet, melted cheddar, lettuce, tomato slices, pickles and onions, a generous drizzle of yellow curry mayonnaise sauce, on a wooden board.", "45"),
 }
