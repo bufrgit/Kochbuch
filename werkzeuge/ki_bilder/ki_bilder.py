@@ -46,6 +46,7 @@ SZENE = {
     "Desserts": "a pale pink linen tablecloth, soft bright light",
     "Weihnachtsbäckerei": "a dark wooden table with fir twigs and blurred warm candle light, cozy Christmas mood",
     "Getränke": "a rustic wooden table outdoors or by a window, warm evening light, festive mood",
+    "Rezepte von Freunden": "a cozy home dining table with a light wooden top and a soft natural linen napkin, a glass of water slightly blurred in the background, warm natural daylight",
 }
 VORNE = {"oben": "Top-down overhead photo. ", "45": "", "seite": ""}
 BREITE, HOEHE = 1280, 960  # 4:3 wie der Bildrahmen im Buch (ca. 65 x 49 mm) -> rund 500 ppi, kein Hochskalieren nötig
@@ -55,9 +56,9 @@ MODELLE = {"unet": "z_image_turbo_bf16.safetensors", "clip": "qwen_3_4b.safetens
 
 
 def rezepte():
-    """Alle eigenen Rezepte (ohne 'Rezepte von Freunden'), sortiert wie im Buch nach Kapitel und Titel."""
+    """Alle Rezepte mit Motiv, sortiert wie im Buch nach Kapitel und Titel (Freunde-Rezepte: Bild nur für die App)."""
     rs = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(ROOT, "rezepte", "*.json"))]
-    return sorted((r for r in rs if r.get("oberkapitel") != "Rezepte von Freunden"), key=lambda r: (r["oberkapitel"], r["kapitel"], r["titel"].lower()))
+    return sorted(rs, key=lambda r: (r["oberkapitel"], r["kapitel"], r["titel"].lower()))
 
 
 def seed(rid):

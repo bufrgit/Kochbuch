@@ -1,7 +1,7 @@
 """Bildbeschreibungen (englisch, für das KI-Modell) zu jedem eigenen Rezept.
 
 Jeder Eintrag: rezept-id -> (motiv, ansicht). ansicht: "45" = schräg von vorn (Standard), "oben" = von oben (Flatlay),
-"seite" = auf Augenhöhe (Gläser, Torten im Anschnitt). Das Kapitel "Rezepte von Freunden" bekommt keine KI-Bilder.
+"seite" = auf Augenhöhe (Gläser, Torten im Anschnitt). Die Freunde-Rezepte bekommen ihr KI-Bild nur für die App, im Buch bleiben dort die Fotos der Freunde.
 Der gemeinsame Bildstil steht in ki_bilder.py (STIL), damit alle Bilder zusammenpassen.
 """
 
@@ -152,4 +152,20 @@ MOTIVE = {
     "mexikaner": ("Mexikaner shots: small shot glasses with spicy red tomato drink, a dash of pepper on top.", "seite"),
     "nimm2-schnaps": ("Fruity orange-yellow candy liqueur in small shot glasses and a glass bottle, colorful fruit hard candies beside it.", "seite"),
     "solero-schnaps": ("Creamy pale yellow passion fruit yogurt liqueur in small glasses and a bottle, a halved passion fruit beside it.", "seite"),
+    # --- Silvester (nur App) ---
+    "rehkeule-silvester": ('Festive German venison dinner on a white plate: a generous heap of fresh homemade German spätzle: short, irregular, soft pale-yellow egg dough strands 3 to 6 cm long with a rough, uneven surface, varying in thickness, some slightly bent or curled, loosely tangled like hand-scraped dough strands, glistening with a little melted butter, next to three neat slices cut from a boneless rolled venison roast, tender and pink-brown, generously covered with glossy dark brown red-wine cream gravy, a spoonful of red lingonberries, and a generous heap of glossy, moist braised red cabbage, finely shredded and soft, shining in its own dark purple-red juice.', "45"),
+    "rinderbraten-silvester": ('German pot roast dinner on a white plate: three slices of tender braised boneless beef with glossy brown cream gravy, two round pale potato dumplings (Klöße) topped with golden buttered breadcrumbs, and a generous heap of glossy, moist braised red cabbage, finely shredded and soft, shining in its own dark purple-red juice.', "45"),
+    # --- Rezepte von Freunden (nur App) ---
+    "alex-salbei-nudeln": ("Creamy tagliatelle in a pale golden butter-cream-parmesan sauce in a wide white pasta bowl, topped with crispy fried whole sage leaves, freshly grated parmesan and cracked black pepper, a few fresh sage leaves beside the bowl.", "45"),
+    "alis-lahmacun": ("Turkish lahmacun: two very thin round flatbreads thinly and evenly covered with a spicy red minced beef, tomato and pepper topping, edges lightly browned, on a large round plate, lemon wedges and fresh flat-leaf parsley on top and beside them.", "45"),
+    "beppis-heidelbeerkuchen": ("Blueberry loaf cake: a rectangular lemon-almond loaf cake studded with whole blueberries, with a white lemon icing on top that is tinted slightly purple by the berries, one slice cut off and lying in front showing the moist yellow crumb with blueberries, on a cake plate.", "45"),
+    "danas-ofen-frikadellen": ("About fifteen small round oven-baked German meatballs, browned all over, piled in a white ceramic bowl, garnished with a sprig of curly parsley, a small bowl of mustard beside it.", "45"),
+    "hannas-moussaka": ('Greek moussaka in a rectangular white ceramic baking dish with a thick golden-brown baked béchamel top, one square portion lifted out and served on a plate in front, showing clear layers of sliced potatoes, aubergine and minced meat tomato sauce.', "45"),
+    "hannas-schokomuffins": ("Dark chocolate muffins in paper liners with high domed tops, sprinkled with chunks of dark chocolate that have melted slightly, on a plate, one muffin broken open showing the moist chocolate inside.", "45"),
+    "jonas-reibekuchen": ('German potato pancakes (Reibekuchen) served on a white dinner plate on the dining table: four round, flat, crispy golden-brown grated potato fritters with lacy edges, slightly overlapping, a small glass bowl of apple sauce next to the plate and a sprinkle of chopped chives.', "45"),
+    "julias-kartoffel-wrap-deluxe": ('Potato wraps on a large plate: three thick rolls whose outer shell is made entirely of thin overlapping potato slices baked together with melted cheese into one golden, slightly crisp, flexible sheet, rolled up into a log like a tortilla wrap; two rolls cut open at the front showing a spiral filling of rocket, cherry tomato pieces, thin ham and a white herb cream dressing; a small bowl of white dressing and a few cherry tomatoes on the vine beside the plate.', "45"),
+    "nicoles-linsen-moussaka": ("Vegetarian lentil moussaka in a rectangular teal ceramic baking dish: golden-brown bubbly cheese-topped creamy béchamel crust, one portion cut out showing layers of aubergine and red lentil tomato vegetable sauce, the portion on a plate in front.", "45"),
+    "pauline-jonas-brownies": ('Fudgy chocolate brownies cut into neat squares with a shiny crackly top and chopped walnuts inside, stacked on a white cake plate, a few walnut halves beside them, the rest of the brownie slab in a rectangular metal baking tin behind it.', "45"),
+    "timos-nudelrosetten": ("Spaghetti carbonara muffins: six small golden baked nests of twirled spaghetti with bacon bits, peas and melted parmesan, baked in parchment paper muffin liners, a fresh basil leaf on each, on a tray.", "45"),
+    "tobis-crunchy-chicken-burger": ("Crunchy chicken burger: a toasted brioche bun with a thick crispy cornflake-crusted chicken fillet, melted cheddar, lettuce, tomato slices, pickles and onions, a generous drizzle of yellow curry mayonnaise sauce, on a wooden board.", "45"),
 }
