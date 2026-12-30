@@ -101,7 +101,8 @@ def minuten(zeit):
 
 
 def rezeptseite(r):
-    zut = [f"{z['menge']} {z['zutat']}".strip() for z in r["zutaten"] if not ist_gruppe(z)]
+    zut = [f"{z['menge']} {z['zutat']}".strip() for z in r["zutaten"]
+           if not ist_gruppe(z) and not z.get("gekauft")]  # „gekauft“: schon im Haus, nicht auf die Bring!-Liste
     ld = {"@context": "https://schema.org", "@type": "Recipe", "name": r["titel"], "description": r["untertitel"] or "",
           "recipeYield": str(r["portionen"]), "recipeCategory": r["kapitel"], "recipeIngredient": zut,
           "recipeInstructions": [{"@type": "HowToStep", "text": s} for s in r["schritte"]]}
@@ -117,7 +118,7 @@ def rezeptseite(r):
                 if r["id"] in HAT_BILD else motiv)
     von = f'<p class="von">von {e(r["freund"])}</p>' if r.get("freund") else ""
     zl = "".join(f'<li class="grp">{e(z["zutat"].rstrip(":"))}</li>' if ist_gruppe(z)
-                 else f'<li><b data-m="{e(z["menge"])}">{e(z["menge"])}</b><span>{e(z["zutat"])}</span></li>' for z in r["zutaten"])
+                 else f'<li><b data-m="{e(z["menge"])}">{e(z["menge"])}</b><span>{e(z["zutat"])}{' <i class="da">schon da</i>' if z.get("gekauft") else ''}</span></li>' for z in r["zutaten"])
     return f"""{kopf(r['titel'], 1, r['untertitel'] or '')}
 <style>.rezept .kap{{color:{farbe}}}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
