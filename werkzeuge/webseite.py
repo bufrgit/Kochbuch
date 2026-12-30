@@ -9,7 +9,7 @@
 - index.html#rezepte     alle Rezepte nach Kapiteln, mit Suche (Titel und Zutaten)
 - index.html#favoriten  die mit ♥ gemerkten Rezepte (pro Gerät)
 - index.html#vorrat     gemeinsame Liste, was noch im Tiefkühler ist (Online-Speicher …/vorrat.json)
-- bilder/               verkleinerte KI-Bilder der Gerichte (siehe werkzeuge/web_bilder.py)
+- bilder/               verkleinerte KI-Bilder der Gerichte, in bilder/freunde/ die Fotos der Freunde (siehe werkzeuge/web_bilder.py)
 - sw.js                 Offline-Speicher: App, alle Rezeptseiten und kleinen Bilder liegen nach dem ersten Besuch im Handy
 - app.js / app.css / Icons aus werkzeuge/web/
 
@@ -102,6 +102,19 @@ def minuten(zeit):
     return (int(h.group(1)) * 60 if h else 0) + (int(m.group(1)) if m else 0)
 
 
+def freunde_fotos(r):
+    """Die Fotos der Freunde (wie im Buch) als Bildleiste unter dem Namen; antippen öffnet das Foto groß."""
+    if not r.get("freund"):
+        return ""
+    namen = [os.path.splitext(f)[0] + ".jpg" for f in r.get("fotos", []) + ([r["foto_gross"]] if r.get("foto_gross") else [])]
+    namen = [n for n in dict.fromkeys(namen) if os.path.exists(os.path.join(BILDER, "freunde", n))]
+    if not namen:
+        return ""
+    return (f'<div class="freunde-fotos" role="list" aria-label="Fotos von {e(r["freund"])}">'
+            + "".join(f'<a role="listitem" href="../bilder/freunde/{n}"><img src="../bilder/freunde/{n}" loading="lazy" alt="Foto von {e(r["freund"])}"></a>'
+                      for n in namen) + "</div>")
+
+
 def rezeptseite(r):
     zut = [f"{z['menge']} {z['zutat']}".strip() for z in r["zutaten"] if not ist_gruppe(z)]
     ld = {"@context": "https://schema.org", "@type": "Recipe", "name": r["titel"], "description": r["untertitel"] or "",
@@ -120,6 +133,7 @@ def rezeptseite(r):
     kopfbild = (f'<figure class="foto"><img src="../bilder/{r["id"]}.jpg" width="800" height="600" alt="{e(r["titel"])}"></figure>'
                 if r["id"] in HAT_BILD else motiv)
     von = f'<p class="von">von {e(r["freund"])}</p>' if r.get("freund") else ""
+    von += freunde_fotos(r)
     zl = "".join(f'<li class="grp">{e(z["zutat"].rstrip(":"))}</li>' if ist_gruppe(z)
                  else f'<li><b data-m="{e(z["menge"])}">{e(z["menge"])}</b><span>{e(z["zutat"])}</span></li>' for z in r["zutaten"])
     return f"""{kopf(r['titel'], 1, r['untertitel'] or '')}

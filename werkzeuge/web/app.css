@@ -120,6 +120,11 @@ a.zurueck{font:600 14px var(--sans);color:var(--soft);text-decoration:none;displ
 .foto img{width:100%;height:100%;object-fit:cover;display:block}
 @media (min-width:700px){.foto{margin:0 0 18px;border-radius:18px}}
 .von{font:500 24px/1.2 var(--hand);color:var(--soft);margin:2px 0 0}
+.freunde-fotos{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px -16px 4px;padding:2px 16px 8px;-webkit-overflow-scrolling:touch}
+.freunde-fotos a{flex:none;scroll-snap-align:start;background:#fff;padding:5px 5px 16px;border-radius:3px;box-shadow:0 2px 8px rgba(58,46,38,.18)}
+.freunde-fotos a:nth-child(odd){transform:rotate(-1.5deg)}.freunde-fotos a:nth-child(even){transform:rotate(1.5deg)}
+.freunde-fotos img{display:block;height:170px;width:auto;max-width:78vw;object-fit:cover;border-radius:2px}
+@media (min-width:700px){.freunde-fotos{margin:12px 0 4px;padding:4px 4px 10px}.freunde-fotos img{height:200px}}
 .portionen{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 .portionen output{font:600 16px var(--sans);min-width:120px;text-align:center}
 button.link{background:none;border:0;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer}

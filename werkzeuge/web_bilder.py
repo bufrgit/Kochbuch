@@ -1,15 +1,37 @@
-"""Verkleinert die KI-Bilder der Gerichte für die Web-App.
+"""Verkleinert die Bilder für die Web-App.
 
     python3 werkzeuge/web_bilder.py QUELLORDNER
+    python3 werkzeuge/web_bilder.py --freunde FOTOORDNER
 
 QUELLORDNER enthält <rezept-id>.jpg/.png (z. B. die finalen KI-Bilder aus dem Projektordner).
 Ergebnis: bilder/<id>.jpg (800 px breit, für die Rezeptseite) und bilder/klein/<id>.jpg (360 px, für Listen).
-Nur Bilder, zu denen es ein Rezept gibt; Fotos von Personen gehören nicht hierher (die Seite ist öffentlich).
+
+--freunde: die Fotos der Freunde (Felder "fotos" und "foto_gross" der Freunde-Rezepte, z. B. aus
+kochbuch/freunde/fotos) nach bilder/freunde/<datei>.jpg, längste Seite 1000 px, sonst unverändert.
+Achtung: die Seite ist öffentlich, jeder mit dem Link sieht diese Fotos.
 """
 import glob, json, os, sys
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if sys.argv[1] == "--freunde":
+    QUELLE, ZIEL = sys.argv[2], os.path.join(ROOT, "bilder", "freunde")
+    os.makedirs(ZIEL, exist_ok=True)
+    n = 0
+    for f in sorted(glob.glob(os.path.join(ROOT, "rezepte", "*.json"))):
+        r = json.load(open(f, encoding="utf-8"))
+        if not r.get("freund"):
+            continue
+        for name in r.get("fotos", []) + ([r["foto_gross"]] if r.get("foto_gross") else []):
+            q = os.path.join(QUELLE, name)
+            if not os.path.exists(q):
+                print("fehlt:", name); continue
+            im = ImageOps.exif_transpose(Image.open(q)).convert("RGB")
+            im.thumbnail((1000, 1000), Image.LANCZOS)
+            im.save(os.path.join(ZIEL, os.path.splitext(name)[0] + ".jpg"), "JPEG", quality=74, optimize=True, progressive=True)
+            n += 1
+    print(n, "Freunde-Fotos ->", ZIEL)
+    sys.exit()
 QUELLE = sys.argv[1]
 IDS = {json.load(open(f, encoding="utf-8"))["id"] for f in glob.glob(os.path.join(ROOT, "rezepte", "*.json"))}
 os.makedirs(os.path.join(ROOT, "bilder", "klein"), exist_ok=True)
