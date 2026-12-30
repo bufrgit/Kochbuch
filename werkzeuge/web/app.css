@@ -148,7 +148,6 @@ button.link{background:none;border:0;padding:0;color:var(--acc);font:inherit;tex
 ul.zut{list-style:none;margin:0;padding:0}
 ul.zut li{display:flex;gap:12px;padding:7px 0;border-bottom:1px dotted var(--line)}
 ul.zut li b{font:600 15px/1.5 var(--sans);min-width:76px;flex:none}
-ul.zut i.da{font-style:normal;font-size:.75em;color:var(--olive);border:1px solid currentColor;border-radius:9px;padding:0 6px;margin-left:6px;white-space:nowrap}
 ul.zut li.grp{font:700 21px/1.1 var(--hand);color:var(--olive);border:0;padding-top:14px}
 ol.schritte{list-style:none;margin:0;padding:0;counter-reset:s}
 ol.schritte li{counter-increment:s;position:relative;padding:10px 10px 10px 40px;border-radius:12px;cursor:pointer;margin-bottom:4px;font-size:19px;line-height:1.5}
