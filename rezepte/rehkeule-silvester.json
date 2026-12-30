@@ -13,8 +13,7 @@
     },
     {
       "menge": "1,1 kg",
-      "zutat": "Rehkeule ohne Knochen",
-      "gekauft": true
+      "zutat": "Rehkeule ohne Knochen"
     },
     {
       "menge": "2 EL",
@@ -38,13 +37,7 @@
     },
     {
       "menge": "400 ml",
-      "zutat": "Wildfond (1 Glas)",
-      "gekauft": true
-    },
-    {
-      "menge": "200 ml",
-      "zutat": "Wasser",
-      "gekauft": true
+      "zutat": "Wildfond (1 Glas)"
     },
     {
       "menge": "8",
@@ -96,8 +89,7 @@
     },
     {
       "menge": "ca. 800 g",
-      "zutat": "frische Spätzle",
-      "gekauft": true
+      "zutat": "frische Spätzle"
     },
     {
       "menge": "2 EL",
@@ -105,8 +97,7 @@
     },
     {
       "menge": "1 Glas",
-      "zutat": "Apfelrotkohl",
-      "gekauft": true
+      "zutat": "Apfelrotkohl"
     },
     {
       "menge": "1 Prise",
@@ -123,7 +114,7 @@
     "Während die Keule ruht: Rotkohl mit einer Prise Zimt in einem Topf bei kleiner Hitze ca. 10 Min. erwärmen. Butter in einer großen Pfanne schmelzen und die Spätzle darin nach Packungsangabe goldgelb braten.",
     "Garn entfernen, die Keule quer zur Faser in Scheiben schneiden und mit viel Soße, Spätzle und Rotkohl servieren."
   ],
-  "notiz": "Das Bundesinstitut für Risikobewertung (BfR) empfiehlt, Wildfleisch vollständig durchzugaren (mindestens 70 °C im Kern). Geschmort ist das sicher und die Keule wird trotzdem zart. Rehkeule, Wildfond, Spätzle und Rotkohl sind schon gekauft und landen deshalb nicht auf der Bring!-Liste. Übrige Soße lässt sich gut einfrieren.",
+  "notiz": "Das Bundesinstitut für Risikobewertung (BfR) empfiehlt, Wildfleisch vollständig durchzugaren (mindestens 70 °C im Kern). Geschmort ist das sicher und die Keule wird trotzdem zart. Übrige Soße lässt sich gut einfrieren.",
   "clipart": null,
   "quelle": "von Claude erstellt",
   "geschaetzt": [],
