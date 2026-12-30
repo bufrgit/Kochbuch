@@ -142,13 +142,40 @@
     fav.addEventListener("click", () => { toast(favUmschalten(id) ? "♥ Bei den Favoriten gemerkt" : "Aus den Favoriten entfernt"); favZeigen(); });
     favZeigen();
 
-    // Wochenplan
+    // Wochenplan: Knopf antippen = gleich fragen, an welchem Tag
     const pl = $("#plan");
-    const planZeigen = () => { const a = aufPlan(); pl.setAttribute("aria-pressed", a); pl.textContent = a ? "✓ Auf dem Wochenplan" : "📅 Auf den Wochenplan"; };
-    pl.addEventListener("click", () => {
-      if (aufPlan()) { aendern({ art: "weg", id: id }); toast("Vom Wochenplan genommen"); }
-      else { aendern({ art: "neu", id: id, am: heute() }); toast('Auf dem Wochenplan · <a href="../">Tag einteilen</a>'); }
-    });
+    const WT = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+    const eintrag = () => laden().find((x) => x.id === id);
+    const planZeigen = () => {
+      const x = eintrag(); pl.setAttribute("aria-pressed", !!x);
+      pl.textContent = !x ? "📅 Auf den Wochenplan" : x.tag != null ? "✓ Am " + WT[x.tag] : "✓ Auf dem Wochenplan";
+    };
+    let blatt = null;
+    function tagFragen() {
+      const x = eintrag(), hi = (new Date().getDay() + 6) % 7;
+      if (!blatt) {
+        blatt = document.createElement("div"); blatt.className = "blatt-hg";
+        blatt.addEventListener("click", (e) => {
+          if (e.target === blatt || e.target.closest("[data-zu]")) { blatt.hidden = true; return; }
+          const b = e.target.closest("[data-wahl]"); if (!b) return;
+          const w = b.dataset.wahl, vorher = eintrag();
+          blatt.hidden = true;
+          if (w === "weg") { aendern({ art: "weg", id: id }); toast("Vom Wochenplan genommen"); return; }
+          if (!vorher) aendern({ art: "neu", id: id, am: heute() });
+          const tag = w === "ohne" ? null : +w;
+          if (!vorher || vorher.tag !== tag) aendern({ art: "tag", id: id, tag: tag });
+          toast(tag == null ? 'Auf dem Wochenplan, noch ohne Tag · <a href="../">Zum Plan</a>' : "📅 " + WT[tag] + ' · <a href="../">Zum Plan</a>');
+        });
+        document.body.appendChild(blatt);
+      }
+      blatt.innerHTML = '<div class="blatt" role="dialog" aria-modal="true" aria-label="Tag wählen"><p class="kap">Wochenplan</p><h2>An welchem Tag?</h2>' +
+        '<div class="tage">' + WT.map((n, i) => '<button data-wahl="' + i + '" aria-pressed="' + (!!x && x.tag === i) + '"' + (i === hi ? ' class="ht"' : "") + "><b>" + n.slice(0, 2) + "</b><small>" + (i === hi ? "heute" : n) + "</small></button>").join("") + "</div>" +
+        '<div class="blatt-fuss"><button class="btn" data-wahl="ohne">Noch ohne Tag</button>' + (x ? '<button class="btn" data-wahl="weg">Vom Plan nehmen</button>' : "") +
+        '<button class="btn" data-zu>Abbrechen</button></div></div>';
+      blatt.hidden = false;
+    }
+    pl.addEventListener("click", tagFragen);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && blatt) blatt.hidden = true; });
     beiAenderung = planZeigen; planZeigen();
 
     // Schritte abhaken

@@ -124,6 +124,20 @@ a.zurueck{font:600 14px var(--sans);color:var(--soft);text-decoration:none;displ
 .portionen output{font:600 16px var(--sans);min-width:120px;text-align:center}
 button.link{background:none;border:0;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer}
 
+/* Tag wählen (Wochenplan) */
+.blatt-hg{position:fixed;inset:0;z-index:70;background:#0006;display:flex;align-items:flex-end;justify-content:center}
+.blatt{background:var(--paper);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px #0003}
+.blatt h2{margin:4px 0 12px}
+.tage{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tage button{border:1.5px solid var(--line);background:var(--card);border-radius:14px;min-height:64px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink)}
+.tage b{font:700 18px var(--sans)}
+.tage small{font:12px var(--sans);color:var(--soft)}
+.tage button.ht{border-color:var(--acc)}
+.tage button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.tage button[aria-pressed=true] small{color:var(--acc-ink)}
+.blatt-fuss{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.blatt-fuss .btn{flex:1 1 auto}
+
 /* Kochmodus */
 .km-offen,.km-offen body{overflow:hidden}
 .km{position:fixed;inset:0;z-index:60;background:var(--paper);display:flex;flex-direction:column;
