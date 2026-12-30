@@ -23,7 +23,7 @@
   /* Ein Schritt auf eine Liste anwenden */
   function anwenden(l, s) {
     l = l.slice();
-    if (s.art === "neu") { if (!l.some((x) => x.id === s.id)) l.unshift({ id: s.id, am: s.am, tag: null }); }
+    if (s.art === "neu") { if (!l.some((x) => x.id === s.id)) l.unshift(Object.assign({ id: s.id, am: s.am, tag: s.tag != null ? s.tag : null }, s.titel ? { titel: s.titel } : {})); }
     else if (s.art === "tag") l = l.map((x) => (x.id === s.id ? Object.assign({}, x, { tag: s.tag }) : x));
     else if (s.art === "weg") l = l.filter((x) => x.id !== s.id);
     else if (s.art === "alle") l = [];
@@ -122,6 +122,53 @@
     if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
     t.innerHTML = html; t.hidden = false;
     clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 5000);
+  }
+
+
+  /* ---------- Vorrat (z. B. Tiefkühler): gemeinsame Liste, gleiche Technik wie der Wochenplan ----------
+     Liegt im Online-Speicher unter …/vorrat.json (neben wochenplan.json). Ohne Freigabe in den Firebase-Regeln
+     antwortet der Speicher mit „Permission denied“: dann bleibt alles auf dem Gerät und wird später übertragen. */
+  const VORRAT = SPEICHER ? SPEICHER.replace(/wochenplan\.json(\?.*)?$/, "vorrat.json$1") : "";
+  const KV = "kochbuch.vorrat", KV_OFFEN = "kochbuch.vorrat.ausstehend";
+  const vLaden = () => { const l = lesen(KV, []); return Array.isArray(l) ? l : []; };
+  function vAnwenden(l, s) {
+    l = l.slice();
+    if (s.art === "neu") { if (!l.some((x) => x.id === s.id)) l.unshift({ id: s.id, name: s.name, menge: s.menge || "", am: s.am }); }
+    else if (s.art === "aendern") l = l.map((x) => (x.id === s.id ? Object.assign({}, x, { name: s.name, menge: s.menge || "" }) : x));
+    else if (s.art === "weg") l = l.filter((x) => x.id !== s.id);
+    else if (s.art === "setzen") l = s.liste;
+    return l;
+  }
+  let vStatus = VORRAT ? "lädt" : "lokal", vLauf = null, vBeiAenderung = () => {};
+  function vAendern(s) {
+    schreiben(KV, vAnwenden(vLaden(), s));
+    if (VORRAT) { const o = lesen(KV_OFFEN, []); o.push(s); schreiben(KV_OFFEN, o); }
+    vBeiAenderung();
+    return vAbgleichen();
+  }
+  function vAbgleichen() {
+    if (!VORRAT) return Promise.resolve();
+    if (vLauf) return vLauf.then(() => (lesen(KV_OFFEN, []).length ? vAbgleichen() : null));
+    vLauf = (async () => {
+      const r = await fetch(VORRAT, { cache: "no-store", headers: { Accept: "application/json" } });
+      if (r.status === 401 || r.status === 403) { vStatus = "gesperrt"; return; }
+      if (!r.ok) throw new Error("Vorrat " + r.status);
+      const d = await r.json();
+      let l = Array.isArray(d && d.liste) ? d.liste : [];
+      const offen = lesen(KV_OFFEN, []);
+      if (offen.length) {
+        offen.forEach((s) => (l = vAnwenden(l, s)));
+        const p = await fetch(VORRAT, { method: "PUT", keepalive: true, headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ liste: l, geaendert: new Date().toISOString() }) });
+        if (p.status === 401 || p.status === 403) { vStatus = "gesperrt"; return; }
+        if (!p.ok) throw new Error("Vorrat speichern " + p.status);
+        schreiben(KV_OFFEN, lesen(KV_OFFEN, []).slice(offen.length));
+        l = lesen(KV_OFFEN, []).reduce(vAnwenden, l);
+      }
+      schreiben(KV, l);
+      vStatus = "ok";
+    })().catch(() => { vStatus = "offline"; }).finally(() => { vLauf = null; vBeiAenderung(); });
+    return vLauf;
   }
 
   /* ---------- Rezeptseite ---------- */
@@ -274,12 +321,16 @@
       : '<span class="' + cls + ' ohne" style="--k:' + (D.farben[r.kapitel] || "#b4572a") + '">' + (D.motive[r.kapitel] || "") + "</span>";
 
     /* ===== Wochenplan ===== */
+    // Eigener Eintrag (z. B. „Essen gehen“): steht nicht im Kochbuch, hat nur einen Titel
+    const titelVon = (x) => (R[x.id] ? R[x.id].titel : x.titel || "");
     const karte = (x) => {
-      const r = R[x.id];
-      return '<div class="karte"><div class="kz"><a href="' + r.id + '/">' + bild(r, "mini") + '<span class="kt">' + esc(r.titel) + "<small>" + esc([r.kapitel, r.zeit].filter(Boolean).join(" · ")) +
-        '</small></span></a><button class="weg" data-weg="' + r.id + '" aria-label="' + esc(r.titel) + ' löschen">×</button></div>' +
+      const r = R[x.id] || { id: x.id, titel: x.titel };
+      return '<div class="karte' + (R[x.id] ? "" : " eigen") + '"><div class="kz">' + (R[x.id]
+          ? '<a href="' + r.id + '/">' + bild(r, "mini") + '<span class="kt">' + esc(r.titel) + "<small>" + esc([r.kapitel, r.zeit].filter(Boolean).join(" · ")) + "</small></span></a>"
+          : '<span class="eigen-t"><span class="mini ohne eigen-i" aria-hidden="true">✎</span><span class="kt">' + esc(r.titel) + "<small>Eigener Eintrag</small></span></span>") +
+        '<button class="weg" data-weg="' + esc(r.id) + '" aria-label="' + esc(r.titel) + ' löschen">×</button></div>' +
         '<div class="tagwahl" role="group" aria-label="Tag für ' + esc(r.titel) + '">' + KURZ.map((k, i) =>
-          '<button data-id="' + r.id + '" data-tag="' + i + '" aria-pressed="' + (x.tag === i) + '" aria-label="' + WT[i] + '"' + (i === hIdx() ? ' class="ht"' : "") + ">" + k + "</button>").join("") +
+          '<button data-id="' + esc(r.id) + '" data-tag="' + i + '" aria-pressed="' + (x.tag === i) + '" aria-label="' + WT[i] + '"' + (i === hIdx() ? ' class="ht"' : "") + ">" + k + "</button>").join("") +
         "</div></div>";
     };
 
@@ -287,17 +338,18 @@
       ok: "✓ Gemeinsamer Plan – auf allen Geräten gleich", offline: "Gerade keine Verbindung – Änderungen werden später übertragen" }[status]) + "</p>";
 
     function planZeichnen() {
-      const l = laden().filter((x) => R[x.id]);
+      const l = laden().filter((x) => R[x.id] || x.titel);
       let html = '<p class="kap">Familienkochbuch</p><h1>Unser Wochenplan</h1>';
       if (!l.length) {
         el.innerHTML = html + '<div class="leer-plan"><p>' + (status === "lädt" ? "Plan wird geladen …" : "Noch nichts geplant.") +
           '</p><p class="small muted">Scanne im Buch den QR-Code neben einem Rezept oder tippe in einem Rezept auf „Auf den Wochenplan“ – dann steht es hier.</p></div>' +
-          '<p><a class="btn voll" href="#rezepte">Rezepte ansehen</a></p>' + statusZeile();
+          '<div class="unten"><a class="btn voll" href="#rezepte">Rezepte ansehen</a><button class="btn" data-eigen>✎ Eigener Eintrag</button></div>' + statusZeile();
         return;
       }
       const h = l.filter((x) => x.tag === hIdx());
       html += '<section class="heute"><p class="kap">Heute · ' + WT[hIdx()] + "</p>" + (h.length
-        ? h.map((x) => '<a class="titel" href="' + x.id + '/">' + esc(R[x.id].titel) + "</a>").join("") + '<a class="btn voll" href="' + h[0].id + '/">Rezept öffnen</a>'
+        ? h.map((x) => R[x.id] ? '<a class="titel" href="' + x.id + '/">' + esc(R[x.id].titel) + "</a>" : '<p class="titel">' + esc(x.titel) + "</p>").join("") +
+          (h.some((x) => R[x.id]) ? '<a class="btn voll" href="' + h.find((x) => R[x.id]).id + '/">Rezept öffnen</a>' : "")
         : '<p class="leer">Für heute ist noch nichts eingeteilt.</p>') + "</section>";
       const offen = l.filter((x) => x.tag == null);
       if (offen.length) html += '<section class="pool"><h2>Noch ohne Tag</h2><p class="small muted" style="margin:0 0 4px">Tippe auf einen Tag, um das Rezept einzuteilen.</p>' + offen.map(karte).join("") + "</section>";
@@ -305,8 +357,39 @@
         const t = l.filter((x) => x.tag === i);
         if (t.length) html += '<section class="tagblock' + (i === hIdx() ? " ist-heute" : "") + '"><h2>' + name + "</h2>" + t.map(karte).join("") + "</section>";
       });
-      html += '<div class="unten"><a class="btn" href="#rezepte">＋ Rezept hinzufügen</a>' + (l.length > 1 ? '<button class="btn" data-alle>Alle löschen</button>' : "") + "</div>";
+      html += '<div class="unten"><a class="btn" href="#rezepte">＋ Rezept hinzufügen</a><button class="btn" data-eigen>✎ Eigener Eintrag</button>' + (l.length > 1 ? '<button class="btn" data-alle>Alle löschen</button>' : "") + "</div>";
       el.innerHTML = html + statusZeile();
+    }
+
+    /* Eigener Eintrag: Titel eingeben und gleich einen Tag wählen */
+    let eBlatt = null;
+    function eigenFragen() {
+      const hi = hIdx();
+      if (!eBlatt) {
+        eBlatt = document.createElement("div"); eBlatt.className = "blatt-hg";
+        eBlatt.addEventListener("click", (e) => {
+          if (e.target === eBlatt || e.target.closest("[data-zu]")) { eBlatt.hidden = true; return; }
+          const b = e.target.closest("[data-ewahl]"); if (!b) return;
+          const inp = eBlatt.querySelector("input"), titel = inp.value.trim();
+          if (!titel) { inp.focus(); inp.classList.add("fehlt"); return; }
+          const tag = b.dataset.ewahl === "ohne" ? null : +b.dataset.ewahl;
+          eBlatt.hidden = true;
+          aendern({ art: "neu", id: "eigen-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), am: heute(), titel: titel.slice(0, 80), tag: tag });
+          toast(esc(titel) + (tag == null ? " · noch ohne Tag" : " → " + WT[tag]));
+        });
+        eBlatt.addEventListener("keydown", (e) => { if (e.key === "Escape") eBlatt.hidden = true; });
+        document.body.appendChild(eBlatt);
+      }
+      eBlatt.innerHTML = '<div class="blatt" role="dialog" aria-modal="true" aria-label="Eigener Eintrag"><p class="kap">Wochenplan</p><h2>Eigener Eintrag</h2>' +
+        '<input class="e-titel" maxlength="80" placeholder="z. B. Essen gehen, bei Oma, Pizza bestellen" aria-label="Was gibt es?" autocomplete="off" enterkeyhint="done">' +
+        '<p class="small muted" style="margin:12px 0 8px">An welchem Tag?</p><div class="tage">' +
+        WT.map((n, i) => '<button data-ewahl="' + i + '"' + (i === hi ? ' class="ht"' : "") + "><b>" + n.slice(0, 2) + "</b><small>" + (i === hi ? "heute" : n) + "</small></button>").join("") + "</div>" +
+        '<div class="blatt-fuss"><button class="btn" data-ewahl="ohne">Noch ohne Tag</button><button class="btn" data-zu>Abbrechen</button></div></div>';
+      eBlatt.hidden = false;
+      const inp = eBlatt.querySelector("input");
+      inp.addEventListener("input", () => inp.classList.remove("fehlt"));
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") inp.blur(); });
+      inp.focus();
     }
 
     /* ===== Rezepte: Kapitel + Suche ===== */
@@ -363,21 +446,67 @@
         : '<div class="leer-plan"><p>Noch keine Favoriten.</p><p class="small muted">Tippe in einem Rezept oben rechts auf das Herz ♡, dann findest du es hier wieder.</p></div><p><a class="btn voll" href="#rezepte">Rezepte ansehen</a></p>');
     }
 
+    /* ===== Vorrat (Tiefkühler) ===== */
+    let vBearbeiten = null;
+    const datum = (d) => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ""); return m ? +m[3] + "." + +m[2] + "." + (m[1] !== String(new Date().getFullYear()) ? m[1] : "") : ""; };
+    const vStatusZeile = () => '<p class="sync">' + ({ lokal: "Nur auf diesem Gerät gespeichert", "lädt": "Wird abgeglichen …",
+      ok: "✓ Gemeinsamer Vorrat – auf allen Geräten gleich", offline: "Gerade keine Verbindung – Änderungen werden später übertragen",
+      gesperrt: "Nur auf diesem Gerät: Der Online-Speicher für den Vorrat ist noch nicht freigeschaltet. Sobald er es ist, wird alles übertragen." }[vStatus]) + "</p>";
+    function vorratZeichnen() {
+      const l = vLaden();
+      const alt = $("#vneu"), wert = alt ? [alt.name.value, alt.menge.value, alt.contains(document.activeElement) ? document.activeElement.name : ""] : null;
+      const zeile = (x) => x.id === vBearbeiten
+        ? '<form class="v-zeile v-edit" data-vform="' + esc(x.id) + '"><input name="name" value="' + esc(x.name) + '" aria-label="Was" required>' +
+          '<input name="menge" value="' + esc(x.menge) + '" aria-label="Menge" placeholder="Menge"><button class="btn klein voll">Speichern</button></form>'
+        : '<div class="v-zeile"><button class="v-text" data-vedit="' + esc(x.id) + '" aria-label="' + esc(x.name) + ' ändern"><b>' + esc(x.name) + "</b>" +
+          (x.menge ? '<span class="v-menge">' + esc(x.menge) + "</span>" : "") + (x.am ? "<small>seit " + datum(x.am) + "</small>" : "") + "</button>" +
+          '<button class="ico klein-ico" data-vsuche="' + esc(x.name) + '" aria-label="Rezepte mit ' + esc(x.name) + '" title="Rezepte dazu">🔍</button>' +
+          '<button class="weg" data-vweg="' + esc(x.id) + '" aria-label="' + esc(x.name) + ' löschen">×</button></div>';
+      el.innerHTML = '<p class="kap">Familienkochbuch</p><h1>Vorrat</h1><p class="hand">Was noch im Tiefkühler ist</p>' +
+        '<form class="v-neu" id="vneu"><input name="name" placeholder="Was? z. B. Hackfleisch" aria-label="Was" required autocomplete="off" enterkeyhint="next">' +
+        '<input name="menge" placeholder="Menge, z. B. 500 g" aria-label="Menge" autocomplete="off" enterkeyhint="done"><button class="btn voll">＋ Eintragen</button></form>' +
+        (l.length ? '<div class="v-liste">' + l.map(zeile).join("") + '</div><p class="small muted">Antippen zum Ändern · 🔍 zeigt Rezepte mit dieser Zutat</p>'
+          : '<div class="leer-plan"><p>' + (vStatus === "lädt" ? "Wird geladen …" : "Noch nichts eingetragen.") + '</p><p class="small muted">Trag oben ein, was noch im Tiefkühler liegt, dann habt ihr es beim Planen im Blick.</p></div>') +
+        vStatusZeile();
+      const f = el.querySelector("[data-vform] input"); if (f) f.focus();
+      if (wert) { const n = $("#vneu"); n.name.value = wert[0]; n.menge.value = wert[1]; if (wert[2]) n[wert[2]].focus(); }
+    }
+    el.addEventListener("submit", (e) => {
+      const f = e.target; e.preventDefault();
+      const name = f.name.value.trim(), menge = f.menge.value.trim(); if (!name) return;
+      if (f.id === "vneu") { f.reset(); vAendern({ art: "neu", id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, menge, am: heute() }); vorratZeichnen(); $("#vneu input").focus(); toast("❄️ " + esc(name) + " eingetragen"); }
+      else { vBearbeiten = null; vAendern({ art: "aendern", id: f.dataset.vform, name, menge }); }
+    });
+
     /* ===== Umschalten ===== */
-    const ansicht = () => ({ "#rezepte": "rezepte", "#favoriten": "favoriten" }[location.hash] || "plan");
+    const ansicht = () => ({ "#rezepte": "rezepte", "#favoriten": "favoriten", "#vorrat": "vorrat" }[location.hash] || "plan");
     let zuletzt = null;
     function zeichne() {
       const a = ansicht();
       document.querySelectorAll(".leiste a").forEach((x) => (x.dataset.nav === a ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current")));
-      document.title = { plan: "Wochenplan", rezepte: "Rezepte", favoriten: "Favoriten" }[a] + " · Familienkochbuch";
+      document.title = { plan: "Wochenplan", rezepte: "Rezepte", favoriten: "Favoriten", vorrat: "Vorrat" }[a] + " · Familienkochbuch";
       if (a === "plan") planZeichnen();
       else if (a === "favoriten") favZeichnen();
+      else if (a === "vorrat") { if (a !== zuletzt) vBearbeiten = null; vorratZeichnen(); }
       else if (a !== zuletzt || !$("#q")) rezepteZeichnen();   // Rezeptliste nicht ständig neu (Tippen in der Suche)
       if (a !== zuletzt && zuletzt !== null) window.scrollTo(0, 0);
       zuletzt = a;
     }
 
     el.addEventListener("click", (e) => {
+      if (e.target.closest("[data-eigen]")) { eigenFragen(); return; }
+      const ve = e.target.closest("[data-vedit]");
+      if (ve) { vBearbeiten = ve.dataset.vedit; vorratZeichnen(); return; }
+      const vs = e.target.closest("[data-vsuche]");
+      if (vs) { suche = vs.dataset.vsuche; try { sessionStorage.setItem("kochbuch.suche", suche); } catch (er) {} location.hash = "#rezepte"; return; }
+      const vw = e.target.closest("[data-vweg]");
+      if (vw) {
+        const vorher = vLaden(), x = vorher.find((y) => y.id === vw.dataset.vweg);
+        vAendern({ art: "weg", id: vw.dataset.vweg });
+        toast(esc(x ? x.name : "Eintrag") + ' gelöscht · <a href="#" id="vrueck">Rückgängig</a>');
+        $("#vrueck").addEventListener("click", (ev) => { ev.preventDefault(); vAendern({ art: "setzen", liste: vorher }); $(".toast").hidden = true; });
+        return;
+      }
       const fi = e.target.closest("[data-filter]");
       if (fi) {
         filter = fi.dataset.filter === filter ? "" : fi.dataset.filter; try { sessionStorage.setItem("kochbuch.filter", filter); } catch (er) {}
@@ -395,24 +524,25 @@
         if (!x) return;
         const neu = x.tag === t ? null : t;
         aendern({ art: "tag", id: x.id, tag: neu });
-        if (neu != null) toast(esc(R[x.id].titel) + " → " + WT[t]);
+        if (neu != null) toast(esc(titelVon(x)) + " → " + WT[t]);
         return;
       }
       const b = e.target.closest("[data-weg],[data-alle]"); if (!b) return;
       const vorher = laden();
-      const titel = b.dataset.weg ? R[b.dataset.weg].titel : "Alle Rezepte";
+      const titel = b.dataset.weg ? titelVon(vorher.find((y) => y.id === b.dataset.weg) || {}) : "Alle Rezepte";
       aendern(b.dataset.weg ? { art: "weg", id: b.dataset.weg } : { art: "alle" });
       toast(esc(titel) + ' gelöscht · <a href="#" id="rueck">Rückgängig</a>');
       $("#rueck").addEventListener("click", (ev) => { ev.preventDefault(); aendern({ art: "setzen", liste: vorher }); $(".toast").hidden = true; });
     });
     // Neu zeichnen: Plan geändert (hier, in anderem Tab, im Netz), App wieder im Vordergrund, alle 20 Sekunden abgleichen
     beiAenderung = () => { if (ansicht() === "plan") planZeichnen(); };
+    vBeiAenderung = () => { if (ansicht() === "vorrat" && !vBearbeiten) vorratZeichnen(); };
     window.addEventListener("hashchange", zeichne);
-    window.addEventListener("storage", (ev) => { if (ev.key === KEY || ev.key === KEY_FAV) { if (ansicht() !== "rezepte") zeichne(); } });
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { if (ansicht() !== "rezepte") zeichne(); abgleichen(); } });
-    window.addEventListener("pageshow", (ev) => { if (ev.persisted) { zuletzt = null; zeichne(); } abgleichen(); });
-    window.addEventListener("online", () => abgleichen());
-    setInterval(() => { if (document.visibilityState === "visible") abgleichen(); }, 20000);
+    window.addEventListener("storage", (ev) => { if (ev.key === KEY || ev.key === KEY_FAV || ev.key === KV) { if (ansicht() !== "rezepte") zeichne(); } });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { if (ansicht() !== "rezepte") zeichne(); abgleichen(); vAbgleichen(); } });
+    window.addEventListener("pageshow", (ev) => { if (ev.persisted) { zuletzt = null; zeichne(); } abgleichen(); vAbgleichen(); });
+    window.addEventListener("online", () => { abgleichen(); vAbgleichen(); });
+    setInterval(() => { if (document.visibilityState === "visible") { abgleichen(); vAbgleichen(); } }, 20000);
     zeichne();
   }
 
