@@ -53,6 +53,10 @@ Android: Menü ⋮ → „App installieren“). Unten gibt es drei Bereiche:
 - **Wochenplan** – wie bisher (siehe unten).
 - **Rezepte** – alle Rezepte mit Bild, nach Kapiteln; Suche nach Titel oder Zutat („feta“, „kase“ findet auch „Käse“).
 - **Favoriten** – Rezepte, bei denen oben rechts das Herz angetippt wurde (pro Gerät).
+- **Vorrat** – gemeinsame Liste, was noch im Tiefkühler ist (Was + Menge, antippen zum Ändern, 🔍 sucht Rezepte damit).
+  Liegt im Online-Speicher unter `…/vorrat.json` neben dem Wochenplan.
+
+Im Wochenplan gibt es außerdem „✎ Eigener Eintrag“ für Tage ohne Rezept aus dem Buch (z. B. „Essen gehen“).
 
 Auf jeder Rezeptseite: Portionen mit − / + umrechnen (Mengen der Zutaten und die Menge für Bring! passen sich an),
 **Kochmodus** (ein Schritt pro Bildschirm, große Schrift, Display bleibt an), „Auf den Wochenplan“.
@@ -78,7 +82,9 @@ Fehlt die Datei, speichert jedes Gerät für sich. Ohne Verbindung merkt sich je
 1. https://console.firebase.google.com → „Projekt erstellen“, Name z. B. `kochbuch`, Google Analytics aus.
 2. Links „Build → Realtime Database“ → „Datenbank erstellen“ → Standort Europa → „Im gesperrten Modus starten“.
 3. Reiter „Regeln“, Inhalt ersetzen und „Veröffentlichen“:
-   `{ "rules": { "wochenplan": { ".read": true, ".write": true } } }`
+   `{ "rules": { "wochenplan": { ".read": true, ".write": true }, "vorrat": { ".read": true, ".write": true } } }`
+   („vorrat“ ist seit Dezember 2026 dazugekommen: die Tiefkühler-Liste im Bereich „Vorrat“. Fehlt die Freigabe,
+   speichert jedes Gerät seinen Vorrat für sich und überträgt ihn, sobald sie da ist.)
 4. Die oben angezeigte Adresse (endet auf `firebasedatabase.app`) + `/wochenplan.json` in `werkzeuge/speicher.txt` eintragen.
 
 Wer die Adresse kennt, kann den Plan lesen und ändern – drin stehen aber nur Rezeptnamen und Wochentage.
