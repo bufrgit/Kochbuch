@@ -30,6 +30,10 @@ WEB = os.path.join(HIER, "web")
 FONTS = ("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400"
          "&family=Caveat:wght@500;700&family=Karla:wght@400;600&display=swap")
 e = html.escape
+# Versionskennung von app.css/app.js: steht als ?v=… in jeder Seite. So holt jedes Handy nach einer Änderung sicher
+# die neuen Dateien und mischt nie neue Seiten mit altem Aussehen (GitHub Pages lässt Browser Dateien 10 Min. zwischenspeichern).
+import hashlib
+V = hashlib.sha1(b"".join(open(os.path.join(HIER, "web", f), "rb").read() for f in ("app.css", "app.js"))).hexdigest()[:10]
 # Adresse des gemeinsamen Online-Speichers (Firebase Realtime Database, …/wochenplan.json; siehe README).
 # Fehlt die Datei, speichert jedes Gerät für sich.
 _sp = os.path.join(HIER, "speicher.txt")
@@ -78,7 +82,7 @@ def kopf(titel, tiefe, beschreibung=""):
 <meta name="apple-mobile-web-app-title" content="Kochbuch">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
-<link rel="stylesheet" href="{p}app.css">"""
+<link rel="stylesheet" href="{p}app.css?v={V}">"""
 
 
 def bring_url(r):
@@ -140,7 +144,7 @@ def rezeptseite(r):
 {f'<p class="note">{e(r["notiz"])}</p>' if r['notiz'] else ''}</section>
 </div></main>
 {leiste(1)}
-<script src="../app.js"></script></body></html>"""
+<script src="../app.js?v={V}"></script></body></html>"""
 
 
 def suchtext(r):
@@ -162,14 +166,13 @@ def startseite():
 <main id="app"><noscript><p>Für das Kochbuch bitte JavaScript einschalten.</p></noscript></main>
 {leiste(0, "plan")}
 <script type="application/json" id="daten">{js}</script>
-<script src="app.js"></script></body></html>"""
+<script src="app.js?v={V}"></script></body></html>"""
 
 
 def serviceworker():
     """sw.js mit Versionsnummer und der Liste, was offline vorgehalten wird."""
-    vorab = (["./", "app.css", "app.js", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png"]
+    vorab = (["./", f"app.css?v={V}", f"app.js?v={V}", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png"]
              + [r["id"] + "/" for r in REZEPTE] + [f"bilder/klein/{i}.jpg" for i in sorted(HAT_BILD)])
-    import hashlib
     h = hashlib.sha1()
     for f in sorted(glob.glob(f"{OUT}/**/*", recursive=True)):
         if os.path.isfile(f) and not f.endswith("sw.js"):
