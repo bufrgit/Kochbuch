@@ -45,12 +45,29 @@ Projektordner unter `kochbuch/freunde/fotos/`. Fehlt ein Foto, wird es einfach w
 
 Nur das Kapitel als PDF: `python3 werkzeuge/kochbuch.py freunde.pdf --nur "Rezepte von Freunden"`
 
+## Kochbuch-App (Web-App, GitHub Pages)
+
+Die Webseite ist zugleich eine App: Im Handy-Browser öffnen und „Zum Startbildschirm hinzufügen“ (iPhone: Teilen-Knopf,
+Android: Menü ⋮ → „App installieren“). Unten gibt es drei Bereiche:
+
+- **Wochenplan** – wie bisher (siehe unten).
+- **Rezepte** – alle Rezepte mit Bild, nach Kapiteln; Suche nach Titel oder Zutat („feta“, „kase“ findet auch „Käse“).
+- **Favoriten** – Rezepte, bei denen oben rechts das Herz angetippt wurde (pro Gerät).
+
+Auf jeder Rezeptseite: Portionen mit − / + umrechnen (Mengen der Zutaten und die Menge für Bring! passen sich an),
+**Kochmodus** (ein Schritt pro Bildschirm, große Schrift, Display bleibt an), „Auf den Wochenplan“.
+Nach dem ersten Öffnen liegen alle Rezepte und kleinen Bilder im Handy und sind auch ohne Internet lesbar (`sw.js`).
+
+Bilder: `bilder/` enthält verkleinerte KI-Bilder der Gerichte (öffentlich). Neu erzeugen mit
+`python3 werkzeuge/web_bilder.py <ordner-mit-ki-bildern>`. Rezepte von Freunden zeigen bewusst keine Fotos von Personen.
+
 ## Webseite & Wochenplan (GitHub Pages)
 
 Bei jedem Push auf `main` baut `.github/workflows/pages.yml` die Seite neu und veröffentlicht sie unter
 https://bufrgit.github.io/Kochbuch/ – geänderte Rezepte sind also automatisch online.
 
 - **QR-Code neben einem Rezept scannen:** Kochansicht mit Bring!-Knopf; das Rezept steht damit auch auf dem Wochenplan.
+  (Wer ein Rezept innerhalb der App öffnet, setzt es nur per Knopf „Auf den Wochenplan“ dorthin.)
 - **QR-Code auf Seite 2 (bzw. die Startseite):** der Wochenplan mit allen gescannten Rezepten. Per Tipp auf Mo–So einem Tag zuordnen, mit × löschen. Oben steht, was es heute gibt.
 
 Der Plan liegt in einer kostenlosen Firebase-Datenbank (Google) und ist dadurch auf allen Handys und PCs gleich.

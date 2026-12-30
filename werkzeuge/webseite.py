@@ -6,7 +6,11 @@
                         Wochentag zuordnen, mit × löschen; oben steht, was es heute gibt
 - <rezept-id>/          eine Kochansicht pro Rezept (QR-Code neben jedem Rezept); beim Öffnen landet
                         das Rezept automatisch auf dem Wochenplan
-- app.js / app.css / sw.js / Icons aus werkzeuge/web/
+- index.html#rezepte     alle Rezepte nach Kapiteln, mit Suche (Titel und Zutaten)
+- index.html#favoriten  die mit ♥ gemerkten Rezepte (pro Gerät)
+- bilder/               verkleinerte KI-Bilder der Gerichte (siehe werkzeuge/web_bilder.py)
+- sw.js                 Offline-Speicher: App, alle Rezeptseiten und kleinen Bilder liegen nach dem ersten Besuch im Handy
+- app.js / app.css / Icons aus werkzeuge/web/
 
 Datenquelle sind ausschließlich die Dateien in rezepte/. Interne Felder (Quellfoto,
 Änderungsprotokoll, Freigabe) landen nicht auf der Webseite.
@@ -31,10 +35,33 @@ e = html.escape
 _sp = os.path.join(HIER, "speicher.txt")
 SPEICHER = open(_sp).read().strip() if os.path.exists(_sp) else ""
 
-FELDER = ["id", "titel", "kapitel", "zeit"]  # mehr braucht der Wochenplan nicht
 REZEPTE = sorted((json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(ROOT, "rezepte", "*.json"))),
                  key=lambda r: r["titel"].lower())
 FARBE = {k: themen.THEMEN.get(k, themen.STANDARD)["a"] for _, _, ks, _ in OBER for k in ks}
+BILDER = os.path.join(ROOT, "bilder")
+HAT_BILD = {r["id"] for r in REZEPTE if os.path.exists(os.path.join(BILDER, "klein", r["id"] + ".jpg"))}
+
+
+def leiste(tiefe, aktiv=""):
+    """Navigationsleiste unten (wie bei einer App)."""
+    p = "../" * tiefe or "./"
+    punkte = [("plan", p, "Wochenplan", '<path d="M4 7h16M4 7v12h16V7M8 3v4M16 3v4M8 12h3M13 12h3M8 16h3"/>'),
+              ("rezepte", p + "#rezepte", "Rezepte", '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>'),
+              ("favoriten", p + "#favoriten", "Favoriten", '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')]
+    return '<nav class="leiste" aria-label="Hauptmenü">' + "".join(
+        f'<a href="{h}" data-nav="{k}"{" aria-current=page" if k == aktiv else ""}><svg viewBox="0 0 24 24" aria-hidden="true">{ic}</svg>{t}</a>'
+        for k, h, t, ic in punkte) + "</nav>"
+
+
+def zahl_portionen(r):
+    """(Grundzahl, Einheit) für den Portionsrechner, z. B. „ca. 40 Stück“ → (40, "Stück"), 4 → (4, "Portionen")."""
+    p = r["portionen"]
+    if isinstance(p, (int, float)):
+        return p, r.get("einheit") or "Portionen"
+    m = re.search(r"(\d+(?:[,.]\d+)?)\s*(?:[–-]\s*\d+)?\s*(.*)", str(p or ""))
+    if not m:
+        return 1, "× Rezept"
+    return float(m.group(1).replace(",", ".")), (m.group(2).strip() or r.get("einheit") or "Portionen")
 
 
 def kopf(titel, tiefe, beschreibung=""):
@@ -55,7 +82,7 @@ def kopf(titel, tiefe, beschreibung=""):
 
 
 def bring_url(r):
-    n = r["portionen"]
+    n = round(zahl_portionen(r)[0]) or 1
     return ("https://api.getbring.com/rest/bringrecipes/deeplink?url=" + quote(BASE + r["id"] + "/", safe="")
             + f"&source=web&baseQuantity={n}&requestedQuantity={n}")
 
@@ -76,52 +103,92 @@ def rezeptseite(r):
           "recipeInstructions": [{"@type": "HowToStep", "text": s} for s in r["schritte"]]}
     if minuten(r["zeit"]):
         ld["totalTime"] = f"PT{minuten(r['zeit'])}M"
-    meta = "  ·  ".join([f"{r['portionen']} {r.get('einheit') or 'Portionen'}", r["zeit"] or "", *r["merkmale"]]).strip(" ·")
+    if r["id"] in HAT_BILD:
+        ld["image"] = BASE + "bilder/" + r["id"] + ".jpg"
+    basis, einheit = zahl_portionen(r)
+    meta = "  ·  ".join([r["zeit"] or "", *r["merkmale"]]).strip(" ·")
     motiv = themen.THEMEN.get(r["kapitel"], {}).get("motiv", "")
     farbe = FARBE.get(r["kapitel"], "#b4572a")
+    kopfbild = (f'<figure class="foto"><img src="../bilder/{r["id"]}.jpg" width="800" height="600" alt="{e(r["titel"])}"></figure>'
+                if r["id"] in HAT_BILD else motiv)
+    von = f'<p class="von">von {e(r["freund"])}</p>' if r.get("freund") else ""
     zl = "".join(f'<li class="grp">{e(z["zutat"].rstrip(":"))}</li>' if ist_gruppe(z)
-                 else f'<li><b>{e(z["menge"])}</b><span>{e(z["zutat"])}</span></li>' for z in r["zutaten"])
+                 else f'<li><b data-m="{e(z["menge"])}">{e(z["menge"])}</b><span>{e(z["zutat"])}</span></li>' for z in r["zutaten"])
     return f"""{kopf(r['titel'], 1, r['untertitel'] or '')}
 <style>.rezept .kap{{color:{farbe}}}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-</head><body data-seite="rezept" data-speicher="{e(SPEICHER)}" data-id="{e(r['id'])}" data-titel="{e(r['titel'])}" data-portionen="{r['portionen']}">
-<main class="rezept">
-<a class="zurueck" href="../">← Zum Wochenplan</a>
-{motiv}
+</head><body data-seite="rezept" data-speicher="{e(SPEICHER)}" data-id="{e(r['id'])}" data-titel="{e(r['titel'])}" data-basis="{basis:g}" data-einheit="{e(einheit)}" data-text="{e(r['portionen'] if isinstance(r['portionen'], str) else '')}">
+<main class="rezept{' mit-foto' if r['id'] in HAT_BILD else ''}">
+<div class="oben"><a class="zurueck" href="../#rezepte">← Alle Rezepte</a>
+<button class="ico herz" id="fav" aria-pressed="false" aria-label="Als Favorit merken"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div>
+{kopfbild}
 <p class="kap">{e(r['kapitel'])}</p>
-<h1>{e(r['titel'])}</h1>{f'<p class="sub">{e(r["untertitel"])}</p>' if r['untertitel'] else ''}
-<p class="meta">{e(meta)}</p>
+<h1>{e(r['titel'])}</h1>{f'<p class="sub">{e(r["untertitel"])}</p>' if r['untertitel'] else ''}{von}
+<p class="meta">{e(meta) if meta else '&nbsp;'}</p>
 <div class="actions">
-<a class="btn bring" href="{e(bring_url(r))}">🛒 Zu Bring!</a>
-<button class="btn" id="wach" aria-pressed="false">☀️ Bildschirm anlassen</button>
+<button class="btn voll" id="kochmodus">👩‍🍳 Kochmodus</button>
+<a class="btn bring" id="bring" href="{e(bring_url(r))}">🛒 Zu Bring!</a>
+<button class="btn" id="plan" aria-pressed="false">📅 Auf den Wochenplan</button>
 </div>
 <div class="grid">
-<section><h2>Zutaten</h2><ul class="zut">{zl}</ul></section>
+<section><h2>Zutaten</h2>
+<div class="portionen" role="group" aria-label="Portionen umrechnen"><button class="ico" data-p="-1" aria-label="Weniger">−</button><output id="pz" aria-live="polite">{e(r['portionen'] if isinstance(r['portionen'], str) else f"{basis:g} {einheit}")}</output><button class="ico" data-p="1" aria-label="Mehr">+</button></div>
+<ul class="zut">{zl}</ul>
+<p class="hinweis" id="umgerechnet" hidden>Umgerechnet. Zahlen im Zubereitungstext gelten weiter für {e(r['portionen'] if isinstance(r['portionen'], str) else f"{basis:g} {einheit}") if r['portionen'] else 'das Originalrezept'}. <button class="link" id="zurueckrechnen">Original</button></p></section>
 <section><h2>Zubereitung</h2><ol class="schritte">{''.join(f'<li>{e(s)}</li>' for s in r['schritte'])}</ol>
 <p class="hinweis">Tipp: Erledigte Schritte antippen, dann werden sie ausgegraut.</p>
 {f'<p class="note">{e(r["notiz"])}</p>' if r['notiz'] else ''}</section>
 </div></main>
+{leiste(1)}
 <script src="../app.js"></script></body></html>"""
 
 
+def suchtext(r):
+    return " ".join([r["titel"], r["untertitel"] or "", r["kapitel"], r.get("freund") or "", *r["merkmale"],
+                     *(z["zutat"] for z in r["zutaten"] if not ist_gruppe(z))])
+
+
 def startseite():
-    daten = {"rezepte": [{k: r.get(k) for k in FELDER} for r in REZEPTE]}
+    daten = {
+        "rezepte": [{"id": r["id"], "titel": r["titel"], "kapitel": r["kapitel"], "zeit": r["zeit"], "freund": r.get("freund"),
+                     "bild": 1 if r["id"] in HAT_BILD else 0, "s": suchtext(r)} for r in REZEPTE],
+        "ober": [{"name": n, "farbe": f, "kapitel": ks} for n, f, ks, _ in OBER],
+        "farben": FARBE,
+        "motive": {k: themen.THEMEN.get(k, {}).get("motiv", "") for _, _, ks, _ in OBER for k in ks},
+    }
     js = json.dumps(daten, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return f"""{kopf(TITEL, 0, 'Unser Wochenplan zum Familienkochbuch')}
+    return f"""{kopf(TITEL, 0, 'Unser Familienkochbuch: Rezepte, Wochenplan und Einkaufsliste')}
 </head><body data-seite="app" data-speicher="{e(SPEICHER)}">
-<main id="app"><noscript><p>Für den Wochenplan bitte JavaScript einschalten.</p></noscript></main>
+<main id="app"><noscript><p>Für das Kochbuch bitte JavaScript einschalten.</p></noscript></main>
+{leiste(0, "plan")}
 <script type="application/json" id="daten">{js}</script>
 <script src="app.js"></script></body></html>"""
 
 
+def serviceworker():
+    """sw.js mit Versionsnummer und der Liste, was offline vorgehalten wird."""
+    vorab = (["./", "app.css", "app.js", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png"]
+             + [r["id"] + "/" for r in REZEPTE] + [f"bilder/klein/{i}.jpg" for i in sorted(HAT_BILD)])
+    import hashlib
+    h = hashlib.sha1()
+    for f in sorted(glob.glob(f"{OUT}/**/*", recursive=True)):
+        if os.path.isfile(f) and not f.endswith("sw.js"):
+            h.update(f.encode()); h.update(open(f, "rb").read())
+    vorlage = open(os.path.join(WEB, "sw.js"), encoding="utf-8").read()
+    return (vorlage.replace('"__VERSION__"', json.dumps(h.hexdigest()[:10]))
+            .replace("__VORAB__", json.dumps(vorab, ensure_ascii=False)))
+
+
 MANIFEST = {
     "name": TITEL, "short_name": "Kochbuch", "lang": "de", "start_url": "./", "scope": "./",
-    # "browser" statt "standalone": auf dem iPhone teilt sich das Homescreen-Symbol dann den Speicher mit Safari,
-    # wo die QR-Codes landen – sonst sähe der Wochenplan die gescannten Rezepte nicht.
-    "display": "browser", "background_color": "#fbf5ea", "theme_color": "#b4572a",
+    # "standalone": vom Startbildschirm aus läuft das Kochbuch wie eine eigene App (ohne Adressleiste).
+    # Der Wochenplan liegt im Online-Speicher, deshalb sieht die App auch Rezepte, die in Safari/Chrome gescannt wurden.
+    "id": "./", "display": "standalone", "orientation": "portrait", "background_color": "#fbf5ea", "theme_color": "#b4572a",
     "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"},
               {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
               {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}],
+    "shortcuts": [{"name": "Wochenplan", "url": "./"}, {"name": "Rezepte", "url": "./#rezepte"},
+                  {"name": "Favoriten", "url": "./#favoriten"}],
 }
 
 if __name__ == "__main__":
@@ -129,7 +196,10 @@ if __name__ == "__main__":
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     for f in os.listdir(WEB):
-        shutil.copy(os.path.join(WEB, f), OUT)
+        if f != "sw.js":
+            shutil.copy(os.path.join(WEB, f), OUT)
+    if os.path.isdir(BILDER):
+        shutil.copytree(BILDER, f"{OUT}/bilder")
     open(f"{OUT}/.nojekyll", "w").write("")
     open(f"{OUT}/index.html", "w", encoding="utf-8").write(startseite())
     open(f"{OUT}/404.html", "w", encoding="utf-8").write(
@@ -139,4 +209,5 @@ if __name__ == "__main__":
     for r in REZEPTE:
         os.makedirs(f"{OUT}/{r['id']}")
         open(f"{OUT}/{r['id']}/index.html", "w", encoding="utf-8").write(rezeptseite(r))
+    open(f"{OUT}/sw.js", "w", encoding="utf-8").write(serviceworker())
     print(f"{len(REZEPTE)} Rezepte -> {OUT}", f"(Online-Speicher: {SPEICHER})" if SPEICHER else "(ohne Online-Speicher)")
