@@ -45,6 +45,12 @@ Projektordner unter `kochbuch/freunde/fotos/`. Fehlt ein Foto, wird es einfach w
 
 Nur das Kapitel als PDF: `python3 werkzeuge/kochbuch.py freunde.pdf --nur "Rezepte von Freunden"`
 
+## Neue Rezepte nach dem Druck
+
+Neue Rezepte kommen nur in die App, nicht ins Buch: in der Rezeptdatei `"nur_web": true` setzen
+(Buch-Werkzeuge überspringen sie). Teilt sich eine Zutat auf mehrere Schritte auf, die Teilmenge in den Schritt
+schreiben („3 Eier“, „1 EL Öl“), dann zeigt der Kochmodus sie richtig; prüfen mit `python3 werkzeuge/schritt_zutaten.py <id>`.
+
 ## Kochbuch-App (Web-App, GitHub Pages)
 
 Die Webseite ist zugleich eine App: Im Handy-Browser öffnen und „Zum Startbildschirm hinzufügen“ (iPhone: Teilen-Knopf,

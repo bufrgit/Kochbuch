@@ -1,0 +1,88 @@
+{
+  "id": "hackbraten-mit-ei",
+  "titel": "Hackbraten mit Ei",
+  "untertitel": "Falscher Hase wie bei Oma, mit Soße",
+  "kapitel": "Pfanne & Co",
+  "portionen": "6",
+  "zeit": "ca. 1 Std. 10 Min.",
+  "merkmale": [],
+  "zutaten": [
+    {
+      "menge": "4",
+      "zutat": "Eier (Größe M)"
+    },
+    {
+      "menge": "1",
+      "zutat": "Brötchen vom Vortag (ca. 40 g)"
+    },
+    {
+      "menge": "3",
+      "zutat": "Zwiebeln"
+    },
+    {
+      "menge": "2",
+      "zutat": "Knoblauchzehen"
+    },
+    {
+      "menge": "½ Bund",
+      "zutat": "Petersilie"
+    },
+    {
+      "menge": "2",
+      "zutat": "Strauchtomaten"
+    },
+    {
+      "menge": "3 EL",
+      "zutat": "Sonnenblumenöl"
+    },
+    {
+      "menge": "800 g",
+      "zutat": "gemischtes Hackfleisch"
+    },
+    {
+      "menge": "1 EL",
+      "zutat": "mittelscharfer Senf"
+    },
+    {
+      "menge": "2 TL",
+      "zutat": "Salz"
+    },
+    {
+      "menge": "",
+      "zutat": "frisch gemahlener Pfeffer"
+    },
+    {
+      "menge": "1 TL",
+      "zutat": "Tomatenmark (2-fach konzentriert)"
+    },
+    {
+      "menge": "400 ml",
+      "zutat": "Gemüsebrühe"
+    },
+    {
+      "menge": "",
+      "zutat": "etwas Saucenbinder (nach Wunsch)"
+    }
+  ],
+  "schritte": [
+    "3 Eier (Achtung, nicht alle!) in kochendem Wasser 8 Min. kochen, abschrecken, schälen und auskühlen lassen. 1 Brötchen würfeln und 8–10 Min. in einer Schüssel mit 500 ml lauwarmem Wasser einweichen.",
+    "3 Zwiebeln und 2 Knoblauchzehen abziehen und fein würfeln. ½ Bund Petersilie und 2 Tomaten waschen und abtropfen lassen, Petersilie hacken. Stielansatz der Tomaten entfernen und die Tomaten mit Kerngehäuse würfeln.",
+    "Backofen auf 180 °C Umluft (Ober-/Unterhitze 200 °C) vorheizen. Einen Bräter (ca. 20 × 30 cm) mit 1 EL Sonnenblumenöl ausreiben und auf der untersten Schiene in den Backofen stellen.",
+    "Eingeweichtes Brötchen ausdrücken und mit 800 g Hackfleisch, dem übrigen 1 Ei, der Petersilie und der Hälfte der Zwiebel-Knoblauch-Würfel in eine große Schüssel geben. Mit 1 EL Senf, 2 TL Salz und Pfeffer würzen und 5 Min. kräftig kneten.",
+    "Die Hälfte der Hackmasse mit feuchten Händen zu einem ca. 25 cm langen Fladen formen. Die 3 gekochten Eier hintereinander der Länge nach mittig auflegen, mit der übrigen Hackmasse bedecken und zu einem Braten formen. Mit den restlichen 2 EL Sonnenblumenöl bestreichen, in den Bräter geben und 15 Min. backen.",
+    "Tomatenwürfel, die restlichen Zwiebel-Knoblauch-Würfel und 1 TL Tomatenmark zugeben, mit 400 ml Gemüsebrühe ablöschen und weitere ca. 30 Min. backen. Gelegentlich mit Bratensaft bestreichen und ggf. etwas Wasser angießen.",
+    "Hackbraten aus dem Bräter nehmen. Soße pürieren, abschmecken und nach Wunsch mit Saucenbinder binden. Hackbraten in Stücke schneiden und mit glasierten Erbsen, Möhren und Kartoffelpüree servieren."
+  ],
+  "notiz": "Tipp: Ein paar frische Champignons mit in den Bräter geben und mitbraten, das macht die Soße noch besser.",
+  "clipart": null,
+  "quelle": "Screenshot (Einfach Kochen), ohne Foto",
+  "geschaetzt": [],
+  "freigegeben": false,
+  "ergaenzt": true,
+  "nur_web": true,
+  "aenderungen": [
+    "Neu für die Web-App am 01.01.2027; nur in der Web-Sammlung, nicht im gedruckten Buch",
+    "Teilmengen (Eier, Öl) direkt in die Schritte geschrieben, damit der Kochmodus sie richtig zeigt"
+  ],
+  "oberkapitel": "Herzhaftes"
+}
