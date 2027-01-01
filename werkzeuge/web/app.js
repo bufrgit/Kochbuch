@@ -248,11 +248,19 @@
     rechnen();
 
     // Kochmodus: ein Schritt pro Bildschirm, große Schrift, Display bleibt an
-    const schritte = [...document.querySelectorAll("ol.schritte li")].map((li) => li.textContent);
+    const schritteLi = [...document.querySelectorAll("ol.schritte li")];
+    const schritte = schritteLi.map((li) => li.textContent);
+    // Zutaten mit (umgerechneter) Menge, die in diesem Schritt vorkommen
+    const schrittZutaten = (k) => (schritteLi[k].dataset.z || "").split(",").filter(Boolean).map((i) => {
+      const li = document.querySelector('main ul.zut li[data-i="' + i + '"]');
+      return li ? "<li><b>" + esc(li.querySelector("b").textContent) + "</b> " + esc(li.querySelector("span").textContent) + "</li>" : "";
+    }).join("");
     let nr = 0, km = null;
     function kmZeichnen() {
       km.querySelector(".km-nr").textContent = "Schritt " + (nr + 1) + " von " + schritte.length;
       km.querySelector(".km-text").textContent = schritte[nr];
+      const zz = schrittZutaten(nr), ul = km.querySelector(".km-zz");
+      ul.innerHTML = zz; ul.hidden = !zz;
       km.querySelector(".km-balken i").style.width = ((nr + 1) / schritte.length) * 100 + "%";
       km.querySelector("[data-km=zurueck]").disabled = nr === 0;
       km.querySelector("[data-km=weiter]").textContent = nr === schritte.length - 1 ? "Fertig ✓" : "Weiter ›";
@@ -264,7 +272,7 @@
         km.innerHTML = '<div class="km-kopf"><button class="ico" data-km="zu" aria-label="Kochmodus beenden">×</button><div><p class="kap">Kochmodus</p><p class="km-titel"></p></div>' +
           '<button class="btn klein" data-km="zut" aria-expanded="false">Zutaten</button></div>' +
           '<div class="km-balken"><i></i></div><div class="km-zut" hidden></div>' +
-          '<div class="km-mitte"><p class="km-nr"></p><p class="km-text" aria-live="polite"></p></div>' +
+          '<div class="km-mitte"><p class="km-nr"></p><p class="km-text" aria-live="polite"></p><ul class="km-zz" aria-label="Zutaten für diesen Schritt"></ul></div>' +
           '<p class="km-wach small muted"></p>' +
           '<div class="km-fuss"><button class="btn" data-km="zurueck">‹ Zurück</button><button class="btn voll" data-km="weiter">Weiter ›</button></div>';
         km.querySelector(".km-titel").textContent = B.titel;

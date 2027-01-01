@@ -175,6 +175,10 @@ button.link{background:none;border:0;padding:0;color:var(--acc);font:inherit;tex
 .km-mitte{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;max-width:760px;width:100%;margin:0 auto;padding:16px 0}
 .km-nr{font:700 30px/1 var(--hand);color:var(--acc);margin:0 0 10px}
 .km-text{font:400 clamp(22px,5.6vw,32px)/1.45 var(--serif);margin:0}
+.km-zz{list-style:none;margin:18px 0 0;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.km-zz li{font:17px/1.35 var(--sans);padding:5px 0;border-bottom:1px dotted var(--line)}
+.km-zz li:last-child{border-bottom:0}
+.km-zz b{color:var(--acc);font-weight:700;margin-right:4px}
 .km-wach{text-align:center;margin:0 0 10px}
 .km-fuss{display:grid;grid-template-columns:1fr 2fr;gap:12px;max-width:760px;width:100%;margin:0 auto}
 .km-fuss .btn{min-height:56px;font-size:17px}

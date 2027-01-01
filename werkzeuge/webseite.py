@@ -22,7 +22,7 @@ from urllib.parse import quote
 HIER = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HIER)
 sys.path.insert(0, HIER)
-import themen, vorrat
+import themen, vorrat, schritt_zutaten
 from kochbuch import OBER, TITEL
 
 BASE = "https://bufrgit.github.io/Kochbuch/"  # so steht es in den QR-Codes im Buch
@@ -121,7 +121,9 @@ def rezeptseite(r):
                 if r["id"] in HAT_BILD else motiv)
     von = f'<p class="von">von {e(r["freund"])}</p>' if r.get("freund") else ""
     zl = "".join(f'<li class="grp">{e(z["zutat"].rstrip(":"))}</li>' if ist_gruppe(z)
-                 else f'<li><b data-m="{e(z["menge"])}">{e(z["menge"])}</b><span>{e(z["zutat"])}</span></li>' for z in r["zutaten"])
+                 else f'<li data-i="{i}"><b data-m="{e(z["menge"])}">{e(z["menge"])}</b><span>{e(z["zutat"])}</span></li>' for i, z in enumerate(r["zutaten"]))
+    # Kochmodus: welche Zutaten (mit Menge) zu welchem Schritt gehören, siehe schritt_zutaten.py
+    sz = schritt_zutaten.zuordnen(r)
     return f"""{kopf(r['titel'], 1, r['untertitel'] or '')}
 <style>.rezept .kap{{color:{farbe}}}</style>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
@@ -143,7 +145,7 @@ def rezeptseite(r):
 <div class="portionen" role="group" aria-label="Portionen umrechnen"><button class="ico" data-p="-1" aria-label="Weniger">−</button><output id="pz" aria-live="polite">{e(r['portionen'] if isinstance(r['portionen'], str) else f"{basis:g} {einheit}")}</output><button class="ico" data-p="1" aria-label="Mehr">+</button></div>
 <ul class="zut">{zl}</ul>
 <p class="hinweis" id="umgerechnet" hidden>Umgerechnet. Zahlen im Zubereitungstext gelten weiter für {e(r['portionen'] if isinstance(r['portionen'], str) else f"{basis:g} {einheit}") if r['portionen'] else 'das Originalrezept'}. <button class="link" id="zurueckrechnen">Original</button></p></section>
-<section><h2>Zubereitung</h2><ol class="schritte">{''.join(f'<li>{e(s)}</li>' for s in r['schritte'])}</ol>
+<section><h2>Zubereitung</h2><ol class="schritte">{''.join(f'<li data-z="{",".join(map(str, z))}">{e(s)}</li>' for s, z in zip(r['schritte'], sz))}</ol>
 <p class="hinweis">Tipp: Erledigte Schritte antippen, dann werden sie ausgegraut.</p>
 {f'<p class="note">{e(r["notiz"])}</p>' if r['notiz'] else ''}</section>
 </div></main>
