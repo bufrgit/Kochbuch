@@ -143,7 +143,8 @@
   const vLaden = () => { const l = lesen(KV, []); return Array.isArray(l) ? l : []; };
   function vAnwenden(l, s) {
     l = l.slice();
-    if (s.art === "neu") { if (!l.some((x) => x.id === s.id)) l.unshift({ id: s.id, name: s.name, menge: s.menge || "", am: s.am }); }
+    if (s.art === "neu") { if (!l.some((x) => x.id === s.id)) l.unshift({ id: s.id, name: s.name, menge: s.menge || "", am: s.am, ort: s.ort || "tk" }); }
+    else if (s.art === "ort") l = l.map((x) => (x.id === s.id ? Object.assign({}, x, { ort: s.ort }) : x));
     else if (s.art === "aendern") l = l.map((x) => (x.id === s.id ? Object.assign({}, x, { name: s.name, menge: s.menge || "" }) : x));
     else if (s.art === "weg") l = l.filter((x) => x.id !== s.id);
     else if (s.art === "setzen") l = s.liste;
@@ -482,27 +483,38 @@
         : '<div class="leer-plan"><p>Noch keine Favoriten.</p><p class="small muted">Tippe in einem Rezept oben rechts auf das Herz ♡, dann findest du es hier wieder.</p></div><p><a class="btn voll" href="#rezepte">Rezepte ansehen</a></p>');
     }
 
-    /* ===== Vorrat (Tiefkühler) ===== */
+    /* ===== Vorrat: zwei Reiter, Tiefkühler und Vorratsschrank =====
+       Jeder Eintrag hat „ort“: "tk" oder "schrank"; ohne Angabe (ältere Einträge/App-Fassungen) = Tiefkühler.
+       Ältere Fassungen behalten „ort“ beim Ändern (sie kopieren den Eintrag und setzen nur Name und Menge). */
     let vBearbeiten = null;
+    const ORTE = { tk: { name: "Tiefkühler", ico: "❄️", satz: "Was noch im Tiefkühler ist", bsp: "Hackfleisch" },
+                   schrank: { name: "Vorratsschrank", ico: "🥫", satz: "Was noch im Schrank oder Keller ist", bsp: "Dosentomaten" } };
+    const ortVon = (x) => (x.ort === "schrank" ? "schrank" : "tk");
+    let vOrt = "tk";
+    try { vOrt = sessionStorage.getItem("kochbuch.vorrat.ort") === "schrank" ? "schrank" : "tk"; } catch (e) {}
     const datum = (d) => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ""); return m ? +m[3] + "." + +m[2] + "." + (m[1] !== String(new Date().getFullYear()) ? m[1] : "") : ""; };
     const vStatusZeile = () => '<p class="sync">' + ({ lokal: "Nur auf diesem Gerät gespeichert", "lädt": "Wird abgeglichen …",
       ok: "✓ Gemeinsamer Vorrat – auf allen Geräten gleich", offline: "Gerade keine Verbindung – Änderungen werden später übertragen",
       gesperrt: "Nur auf diesem Gerät: Der Online-Speicher für den Vorrat ist noch nicht freigeschaltet. Sobald er es ist, wird alles übertragen." }[vStatus]) + "</p>";
     function vorratZeichnen() {
-      const l = vLaden();
+      const alle = vLaden(), l = alle.filter((x) => ortVon(x) === vOrt), O = ORTE[vOrt], anderer = vOrt === "tk" ? "schrank" : "tk";
       const alt = $("#vneu"), wert = alt ? [alt.name.value, alt.menge.value, alt.contains(document.activeElement) ? document.activeElement.name : ""] : null;
       const zeile = (x) => x.id === vBearbeiten
         ? '<form class="v-zeile v-edit" data-vform="' + esc(x.id) + '"><input name="name" value="' + esc(x.name) + '" aria-label="Was" required>' +
-          '<input name="menge" value="' + esc(x.menge) + '" aria-label="Menge" placeholder="Menge"><button class="btn klein voll">Speichern</button></form>'
+          '<input name="menge" value="' + esc(x.menge) + '" aria-label="Menge" placeholder="Menge"><button class="btn klein voll">Speichern</button>' +
+          '<button type="button" class="btn klein" data-vort="' + esc(x.id) + '">' + ORTE[anderer].ico + " In den " + ORTE[anderer].name + "</button></form>"
         : '<div class="v-zeile"><button class="v-text" data-vedit="' + esc(x.id) + '" aria-label="' + esc(x.name) + ' ändern"><b>' + esc(x.name) + "</b>" +
           (x.menge ? '<span class="v-menge">' + esc(x.menge) + "</span>" : "") + (x.am ? "<small>seit " + datum(x.am) + "</small>" : "") + "</button>" +
           '<button class="ico klein-ico" data-vsuche="' + esc(x.name) + '" aria-label="Rezepte mit ' + esc(x.name) + '" title="Rezepte dazu">🔍</button>' +
           '<button class="weg" data-vweg="' + esc(x.id) + '" aria-label="' + esc(x.name) + ' löschen">×</button></div>';
-      el.innerHTML = '<p class="kap">Familienkochbuch</p><h1>Vorrat</h1><p class="hand">Was noch im Tiefkühler ist</p>' +
-        '<form class="v-neu" id="vneu"><input name="name" placeholder="Was? z. B. Hackfleisch" aria-label="Was" required autocomplete="off" enterkeyhint="next">' +
+      el.innerHTML = '<p class="kap">Familienkochbuch</p><h1>Vorrat</h1>' +
+        '<div class="reiter" role="tablist">' + ["tk", "schrank"].map((o) => '<button role="tab" data-vreiter="' + o + '" aria-selected="' + (o === vOrt) + '">' +
+          ORTE[o].ico + " " + ORTE[o].name + ' <small>' + alle.filter((x) => ortVon(x) === o).length + "</small></button>").join("") + "</div>" +
+        '<p class="hand">' + O.satz + "</p>" +
+        '<form class="v-neu" id="vneu"><input name="name" placeholder="Was? z. B. ' + O.bsp + '" aria-label="Was" required autocomplete="off" enterkeyhint="next">' +
         '<input name="menge" placeholder="Menge, z. B. 500 g" aria-label="Menge" autocomplete="off" enterkeyhint="done"><button class="btn voll">＋ Eintragen</button></form>' +
         (l.length ? '<div class="v-liste">' + l.map(zeile).join("") + '</div><p class="small muted">Antippen zum Ändern · 🔍 zeigt Rezepte mit dieser Zutat</p>'
-          : '<div class="leer-plan"><p>' + (vStatus === "lädt" ? "Wird geladen …" : "Noch nichts eingetragen.") + '</p><p class="small muted">Trag oben ein, was noch im Tiefkühler liegt, dann habt ihr es beim Planen im Blick.</p></div>') +
+          : '<div class="leer-plan"><p>' + (vStatus === "lädt" ? "Wird geladen …" : "Noch nichts eingetragen.") + '</p><p class="small muted">Trag oben ein, was noch im ' + O.name + ' ist, dann habt ihr es beim Planen im Blick.</p></div>') +
         vStatusZeile();
       const f = el.querySelector("[data-vform] input"); if (f) f.focus();
       if (wert) { const n = $("#vneu"); n.name.value = wert[0]; n.menge.value = wert[1]; if (wert[2]) n[wert[2]].focus(); }
@@ -510,7 +522,7 @@
     el.addEventListener("submit", (e) => {
       const f = e.target; e.preventDefault();
       const name = f.name.value.trim(), menge = f.menge.value.trim(); if (!name) return;
-      if (f.id === "vneu") { f.reset(); vAendern({ art: "neu", id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, menge, am: heute() }); vorratZeichnen(); $("#vneu input").focus(); toast("❄️ " + esc(name) + " eingetragen"); }
+      if (f.id === "vneu") { f.reset(); vAendern({ art: "neu", id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, menge, am: heute(), ort: vOrt }); vorratZeichnen(); $("#vneu input").focus(); toast(ORTE[vOrt].ico + " " + esc(name) + " eingetragen"); }
       else { vBearbeiten = null; vAendern({ art: "aendern", id: f.dataset.vform, name, menge }); }
     });
 
@@ -531,6 +543,17 @@
 
     el.addEventListener("click", (e) => {
       if (e.target.closest("[data-eigen]")) { eigenFragen(); return; }
+      const vr = e.target.closest("[data-vreiter]");
+      if (vr) { vOrt = vr.dataset.vreiter; vBearbeiten = null; try { sessionStorage.setItem("kochbuch.vorrat.ort", vOrt); } catch (er) {} vorratZeichnen(); return; }
+      const vo = e.target.closest("[data-vort]");
+      if (vo) {   // in den anderen Reiter verschieben (geänderte Name/Menge aus dem Formular mitnehmen)
+        const f = vo.closest("form"), x = vLaden().find((y) => y.id === vo.dataset.vort), ziel = vOrt === "tk" ? "schrank" : "tk";
+        vBearbeiten = null;
+        if (x && f.name.value.trim() && (f.name.value.trim() !== x.name || f.menge.value.trim() !== (x.menge || ""))) vAendern({ art: "aendern", id: x.id, name: f.name.value.trim(), menge: f.menge.value.trim() });
+        vAendern({ art: "ort", id: vo.dataset.vort, ort: ziel });
+        toast(ORTE[ziel].ico + " " + esc(x ? x.name : "Eintrag") + " → " + ORTE[ziel].name);
+        return;
+      }
       const ve = e.target.closest("[data-vedit]");
       if (ve) { vBearbeiten = ve.dataset.vedit; vorratZeichnen(); return; }
       const vs = e.target.closest("[data-vsuche]");

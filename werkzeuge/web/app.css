@@ -126,6 +126,10 @@ a.zurueck{font:600 14px var(--sans);color:var(--soft);text-decoration:none;displ
 button.link{background:none;border:0;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer}
 
 /* Vorrat */
+.reiter{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--zettel);padding:4px;border-radius:999px;margin:14px 0 4px}
+.reiter button{border:0;background:none;border-radius:999px;min-height:42px;font:600 14.5px var(--sans);color:var(--soft);cursor:pointer}
+.reiter button small{font-weight:400;opacity:.8;margin-left:2px}
+.reiter button[aria-selected=true]{background:var(--card);color:var(--acc);box-shadow:0 1px 4px #0002}
 .v-neu{display:grid;grid-template-columns:1fr 9.5em;gap:8px;margin:16px 0 18px}
 .v-neu .btn{grid-column:1/-1}
 .v-neu input,.v-edit input{min-width:0;height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 14px;font:16px var(--sans);outline:none}

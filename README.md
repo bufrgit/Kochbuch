@@ -59,7 +59,8 @@ Android: Menü ⋮ → „App installieren“). Unten gibt es drei Bereiche:
 - **Wochenplan** – wie bisher (siehe unten).
 - **Rezepte** – alle Rezepte mit Bild, nach Kapiteln; Suche nach Titel oder Zutat („feta“, „kase“ findet auch „Käse“).
 - **Favoriten** – Rezepte, bei denen oben rechts das Herz angetippt wurde (pro Gerät).
-- **Vorrat** – gemeinsame Liste, was noch im Tiefkühler ist (Was + Menge, antippen zum Ändern, 🔍 sucht Rezepte damit).
+- **Vorrat** – gemeinsame Liste mit zwei Reitern: „❄️ Tiefkühler“ und „🥫 Vorratsschrank“ (Was + Menge, antippen zum Ändern
+  oder in den anderen Reiter verschieben, 🔍 sucht Rezepte damit). Alte Einträge ohne Ort zählen zum Tiefkühler.
   Liegt im Online-Speicher unter `…/vorrat.json` neben dem Wochenplan.
 
 Im Wochenplan gibt es außerdem „✎ Eigener Eintrag“ für Tage ohne Rezept aus dem Buch (z. B. „Essen gehen“).
