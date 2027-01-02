@@ -171,6 +171,9 @@
     return vLauf;
   }
 
+  /* Wochentage ab heute: am Mittwoch Mi, Do, Fr, Sa, So, Mo, Di (0 = Montag) */
+  const abHeute = () => { const h = (new Date().getDay() + 6) % 7; return [0, 1, 2, 3, 4, 5, 6].map((k) => (h + k) % 7); };
+
   /* ---------- Rezeptseite ---------- */
   function rezeptseite() {
     const B = document.body.dataset, id = B.id;
@@ -216,7 +219,7 @@
         document.body.appendChild(blatt);
       }
       blatt.innerHTML = '<div class="blatt" role="dialog" aria-modal="true" aria-label="Tag wählen"><p class="kap">Wochenplan</p><h2>An welchem Tag?</h2>' +
-        '<div class="tage">' + WT.map((n, i) => '<button data-wahl="' + i + '" aria-pressed="' + (!!x && x.tag === i) + '"' + (i === hi ? ' class="ht"' : "") + "><b>" + n.slice(0, 2) + "</b><small>" + (i === hi ? "heute" : n) + "</small></button>").join("") + "</div>" +
+        '<div class="tage">' + abHeute().map((i, k) => '<button data-wahl="' + i + '" aria-pressed="' + (!!x && x.tag === i) + '"' + (i === hi ? ' class="ht"' : "") + "><b>" + WT[i].slice(0, 2) + "</b><small>" + (k === 0 ? "heute" : k === 1 ? "morgen" : WT[i]) + "</small></button>").join("") + "</div>" +
         '<div class="blatt-fuss"><button class="btn" data-wahl="ohne">Noch ohne Tag</button>' + (x ? '<button class="btn" data-wahl="weg">Vom Plan nehmen</button>' : "") +
         '<button class="btn" data-zu>Abbrechen</button></div></div>';
       blatt.hidden = false;
@@ -337,8 +340,8 @@
           ? '<a href="' + r.id + '/">' + bild(r, "mini") + '<span class="kt">' + esc(r.titel) + "<small>" + esc([r.kapitel, r.zeit].filter(Boolean).join(" · ")) + "</small></span></a>"
           : '<span class="eigen-t"><span class="mini ohne eigen-i" aria-hidden="true">✎</span><span class="kt">' + esc(r.titel) + "<small>Eigener Eintrag</small></span></span>") +
         '<button class="weg" data-weg="' + esc(r.id) + '" aria-label="' + esc(r.titel) + ' löschen">×</button></div>' +
-        '<div class="tagwahl" role="group" aria-label="Tag für ' + esc(r.titel) + '">' + KURZ.map((k, i) =>
-          '<button data-id="' + esc(r.id) + '" data-tag="' + i + '" aria-pressed="' + (x.tag === i) + '" aria-label="' + WT[i] + '"' + (i === hIdx() ? ' class="ht"' : "") + ">" + k + "</button>").join("") +
+        '<div class="tagwahl" role="group" aria-label="Tag für ' + esc(r.titel) + '">' + abHeute().map((i) =>
+          '<button data-id="' + esc(r.id) + '" data-tag="' + i + '" aria-pressed="' + (x.tag === i) + '" aria-label="' + WT[i] + '"' + (i === hIdx() ? ' class="ht"' : "") + ">" + KURZ[i] + "</button>").join("") +
         "</div></div>";
     };
 
@@ -361,9 +364,9 @@
         : '<p class="leer">Für heute ist noch nichts eingeteilt.</p>') + "</section>";
       const offen = l.filter((x) => x.tag == null);
       if (offen.length) html += '<section class="pool"><h2>Noch ohne Tag</h2><p class="small muted" style="margin:0 0 4px">Tippe auf einen Tag, um das Rezept einzuteilen.</p>' + offen.map(karte).join("") + "</section>";
-      WT.forEach((name, i) => {
+      abHeute().forEach((i, k) => {   // ab heute: heute, morgen, … (Vergangenes steht damit hinten, als nächste Woche)
         const t = l.filter((x) => x.tag === i);
-        if (t.length) html += '<section class="tagblock' + (i === hIdx() ? " ist-heute" : "") + '"><h2>' + name + "</h2>" + t.map(karte).join("") + "</section>";
+        if (t.length) html += '<section class="tagblock' + (k === 0 ? " ist-heute" : "") + '"><h2>' + WT[i] + (k === 0 ? ' <small class="wann">heute</small>' : k === 1 ? ' <small class="wann">morgen</small>' : "") + "</h2>" + t.map(karte).join("") + "</section>";
       });
       html += '<div class="unten"><a class="btn" href="#rezepte">＋ Rezept hinzufügen</a><button class="btn" data-eigen>✎ Eigener Eintrag</button>' + (l.length > 1 ? '<button class="btn" data-alle>Alle löschen</button>' : "") + "</div>";
       el.innerHTML = html + statusZeile();
@@ -391,7 +394,7 @@
       eBlatt.innerHTML = '<div class="blatt" role="dialog" aria-modal="true" aria-label="Eigener Eintrag"><p class="kap">Wochenplan</p><h2>Eigener Eintrag</h2>' +
         '<input class="e-titel" maxlength="80" placeholder="z. B. Essen gehen, bei Oma, Pizza bestellen" aria-label="Was gibt es?" autocomplete="off" enterkeyhint="done">' +
         '<p class="small muted" style="margin:12px 0 8px">An welchem Tag?</p><div class="tage">' +
-        WT.map((n, i) => '<button data-ewahl="' + i + '"' + (i === hi ? ' class="ht"' : "") + "><b>" + n.slice(0, 2) + "</b><small>" + (i === hi ? "heute" : n) + "</small></button>").join("") + "</div>" +
+        abHeute().map((i, k) => '<button data-ewahl="' + i + '"' + (i === hi ? ' class="ht"' : "") + "><b>" + WT[i].slice(0, 2) + "</b><small>" + (k === 0 ? "heute" : k === 1 ? "morgen" : WT[i]) + "</small></button>").join("") + "</div>" +
         '<div class="blatt-fuss"><button class="btn" data-ewahl="ohne">Noch ohne Tag</button><button class="btn" data-zu>Abbrechen</button></div></div>';
       eBlatt.hidden = false;
       const inp = eBlatt.querySelector("input");
