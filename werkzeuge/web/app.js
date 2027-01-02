@@ -14,7 +14,10 @@
   const KEY = "kochbuch.plan", KEY_OFFEN = "kochbuch.ausstehend", KEY_VERBUNDEN = "kochbuch.verbunden", KEY_FAV = "kochbuch.favoriten";
   const SPEICHER = document.body.dataset.speicher || "";
 
-  // Liste: [{ id: "chili-con-carne", am: "2026-11-16", tag: 0–6 (Mo–So) oder null }, …] – neueste zuerst
+  // Liste: [{ id: "chili-con-carne", am: "2026-11-16", tag: 0–6 (Mo–So) oder null, datum: "2027-01-08" }, …] – neueste zuerst
+  // „datum“ ist das echte Datum (seit 2027-01); „tag“ bleibt als Wochentag dazu, damit ältere App-Fassungen weiter funktionieren.
+  // Vergangene Daten werden ausgeblendet. Passt der Wochentag nicht zum Datum (von einer alten Fassung geändert) oder
+  // fehlt das Datum, gilt der nächste passende Tag ab heute und wird nachgetragen (siehe angleichen()).
   const lesen = (k, n) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? n : v; } catch (e) { return n; } };
   const schreiben = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const laden = () => { const l = lesen(KEY, []); return Array.isArray(l) ? l : []; };
@@ -23,8 +26,15 @@
   /* Ein Schritt auf eine Liste anwenden */
   function anwenden(l, s) {
     l = l.slice();
-    if (s.art === "neu") { if (!l.some((x) => x.id === s.id)) l.unshift(Object.assign({ id: s.id, am: s.am, tag: s.tag != null ? s.tag : null }, s.titel ? { titel: s.titel } : {})); }
-    else if (s.art === "tag") l = l.map((x) => (x.id === s.id ? Object.assign({}, x, { tag: s.tag }) : x));
+    if (s.art === "neu") {
+      const alt = l.find((x) => x.id === s.id);
+      // schon drauf? Nur ersetzen, wenn der alte Eintrag vorbei ist (Datum vor dem Tag des neuen Eintrags)
+      if (!alt || (alt.tag != null && alt.datum && alt.datum < s.am)) {
+        l = l.filter((x) => x.id !== s.id);
+        l.unshift(Object.assign({ id: s.id, am: s.am, tag: s.tag != null ? s.tag : null, datum: s.datum || null }, s.titel ? { titel: s.titel } : {}));
+      }
+    }
+    else if (s.art === "tag" || s.art === "datum") l = l.map((x) => (x.id === s.id ? Object.assign({}, x, { tag: s.tag, datum: s.datum || null }) : x));
     else if (s.art === "weg") l = l.filter((x) => x.id !== s.id);
     else if (s.art === "alle") l = [];
     else if (s.art === "setzen") l = s.liste;
@@ -45,7 +55,7 @@
     lauf = (async () => {
       // Beim allerersten Verbinden: was schon auf diesem Gerät stand, mit hochladen
       if (lesen(KEY_VERBUNDEN, "") !== SPEICHER) {
-        const o = laden().slice().reverse().map((x) => [{ art: "neu", id: x.id, am: x.am }].concat(x.tag != null ? [{ art: "tag", id: x.id, tag: x.tag }] : [])).flat();
+        const o = laden().slice().reverse().map((x) => [{ art: "neu", id: x.id, am: x.am }].concat(x.tag != null ? [{ art: "tag", id: x.id, tag: x.tag, datum: x.datum || null }] : [])).flat();
         schreiben(KEY_OFFEN, o.concat(lesen(KEY_OFFEN, [])));
         schreiben(KEY_VERBUNDEN, SPEICHER);
       }
@@ -64,7 +74,7 @@
       }
       speichern(l);
       status = "ok";
-    })().catch(() => { status = "offline"; }).finally(() => { lauf = null; beiAenderung(); });
+    })().catch(() => { status = "offline"; }).finally(() => { lauf = null; if (status === "ok") angleichen(); beiAenderung(); });
     return lauf;
   }
 
@@ -171,13 +181,30 @@
     return vLauf;
   }
 
-  /* Wochentage ab heute: am Mittwoch Mi, Do, Fr, Sa, So, Mo, Di (0 = Montag) */
-  const abHeute = () => { const h = (new Date().getDay() + 6) % 7; return [0, 1, 2, 3, 4, 5, 6].map((k) => (h + k) % 7); };
+  /* ---------- Datum (Ortszeit des Geräts) ---------- */
+  const WTAGE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+  const tagPlus = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+  const wtag = (iso) => { const [y, m, t] = iso.split("-").map(Number); return (new Date(y, m - 1, t, 12).getDay() + 6) % 7; };  // 0 = Montag
+  const tageAb = () => [0, 1, 2, 3, 4, 5, 6].map(tagPlus);   // heute und die nächsten 6 Tage
+  const naechster = (tag) => tagPlus((tag - wtag(heute()) + 7) % 7);
+  const datumVon = (x) => (x.tag == null ? null : x.datum && wtag(x.datum) === x.tag ? x.datum : naechster(x.tag));
+  const aktiv = (x) => { const d = datumVon(x); return d == null || d >= heute(); };
+  const tagName = (iso) => { const k = tageAb().indexOf(iso); return k === 0 ? "heute" : k === 1 ? "morgen" : WTAGE[wtag(iso)]; };
+  const kurzDatum = (iso) => { const [, m, t] = iso.split("-").map(Number); return t + "." + m + "."; };
+  /* Einträge ohne passendes Datum (alt oder von einer älteren App-Fassung) bekommen den nächsten passenden Tag ab heute */
+  function angleichen() {
+    laden().forEach((x) => {
+      if (x.tag != null && !(x.datum && wtag(x.datum) === x.tag)) aendern({ art: "datum", id: x.id, tag: x.tag, datum: naechster(x.tag) });
+    });
+  }
+  /* Tagesauswahl (heute … in 6 Tagen) für die Blätter „An welchem Tag?“ */
+  const tageKnoepfe = (attr, gewaehlt) => tageAb().map((d, k) => '<button ' + attr + '="' + d + '" aria-pressed="' + (d === gewaehlt) + '"' + (k === 0 ? ' class="ht"' : "") +
+    "><b>" + WTAGE[wtag(d)].slice(0, 2) + "</b><small>" + (k < 2 ? tagName(d) : kurzDatum(d)) + "</small></button>").join("");
 
   /* ---------- Rezeptseite ---------- */
   function rezeptseite() {
     const B = document.body.dataset, id = B.id;
-    const aufPlan = () => laden().some((x) => x.id === id);
+    const aufPlan = () => laden().some((x) => x.id === id && aktiv(x));
     // Über den QR-Code im Buch (also nicht aus der App heraus) geöffnet = automatisch auf den Wochenplan
     if (!vonHier() && !aufPlan()) aendern({ art: "neu", id: id, am: heute() });
     else abgleichen();
@@ -194,15 +221,14 @@
 
     // Wochenplan: Knopf antippen = gleich fragen, an welchem Tag
     const pl = $("#plan");
-    const WT = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
-    const eintrag = () => laden().find((x) => x.id === id);
+    const eintrag = () => laden().find((x) => x.id === id && aktiv(x));
     const planZeigen = () => {
-      const x = eintrag(); pl.setAttribute("aria-pressed", !!x);
-      pl.textContent = !x ? "📅 Auf den Wochenplan" : x.tag != null ? "✓ Am " + WT[x.tag] : "✓ Auf dem Wochenplan";
+      const x = eintrag(), d = x && datumVon(x); pl.setAttribute("aria-pressed", !!x);
+      pl.textContent = !x ? "📅 Auf den Wochenplan" : d ? (tagName(d) === "heute" || tagName(d) === "morgen" ? "✓ " + tagName(d)[0].toUpperCase() + tagName(d).slice(1) : "✓ Am " + WTAGE[wtag(d)]) : "✓ Auf dem Wochenplan";
     };
     let blatt = null;
     function tagFragen() {
-      const x = eintrag(), hi = (new Date().getDay() + 6) % 7;
+      const x = eintrag();
       if (!blatt) {
         blatt = document.createElement("div"); blatt.className = "blatt-hg";
         blatt.addEventListener("click", (e) => {
@@ -211,15 +237,15 @@
           const w = b.dataset.wahl, vorher = eintrag();
           blatt.hidden = true;
           if (w === "weg") { aendern({ art: "weg", id: id }); toast("Vom Wochenplan genommen"); return; }
-          if (!vorher) aendern({ art: "neu", id: id, am: heute() });
-          const tag = w === "ohne" ? null : +w;
-          if (!vorher || vorher.tag !== tag) aendern({ art: "tag", id: id, tag: tag });
-          toast(tag == null ? 'Auf dem Wochenplan, noch ohne Tag · <a href="../">Zum Plan</a>' : "📅 " + WT[tag] + ' · <a href="../">Zum Plan</a>');
+          const datum = w === "ohne" ? null : w, tag = datum ? wtag(datum) : null;
+          if (!vorher) aendern({ art: "neu", id: id, am: heute(), tag: tag, datum: datum });
+          else if (datumVon(vorher) !== datum) aendern({ art: "tag", id: id, tag: tag, datum: datum });
+          toast(datum == null ? 'Auf dem Wochenplan, noch ohne Tag · <a href="../">Zum Plan</a>' : "📅 " + WTAGE[tag] + " " + kurzDatum(datum) + ' · <a href="../">Zum Plan</a>');
         });
         document.body.appendChild(blatt);
       }
       blatt.innerHTML = '<div class="blatt" role="dialog" aria-modal="true" aria-label="Tag wählen"><p class="kap">Wochenplan</p><h2>An welchem Tag?</h2>' +
-        '<div class="tage">' + abHeute().map((i, k) => '<button data-wahl="' + i + '" aria-pressed="' + (!!x && x.tag === i) + '"' + (i === hi ? ' class="ht"' : "") + "><b>" + WT[i].slice(0, 2) + "</b><small>" + (k === 0 ? "heute" : k === 1 ? "morgen" : WT[i]) + "</small></button>").join("") + "</div>" +
+        '<div class="tage">' + tageKnoepfe("data-wahl", x ? datumVon(x) : "") + "</div>" +
         '<div class="blatt-fuss"><button class="btn" data-wahl="ohne">Noch ohne Tag</button>' + (x ? '<button class="btn" data-wahl="weg">Vom Plan nehmen</button>' : "") +
         '<button class="btn" data-zu>Abbrechen</button></div></div>';
       blatt.hidden = false;
@@ -323,9 +349,7 @@
     D.rezepte.forEach((r) => (R[r.id] = r));
     const el = $("#app");
 
-    const WT = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
-    const KURZ = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
-    const hIdx = () => (new Date().getDay() + 6) % 7;
+    const WT = WTAGE;
 
     const bild = (r, cls) => r.bild
       ? '<img class="' + cls + '" src="bilder/klein/' + r.id + '.jpg" width="360" height="270" alt="" loading="lazy" decoding="async">'
@@ -340,8 +364,8 @@
           ? '<a href="' + r.id + '/">' + bild(r, "mini") + '<span class="kt">' + esc(r.titel) + "<small>" + esc([r.kapitel, r.zeit].filter(Boolean).join(" · ")) + "</small></span></a>"
           : '<span class="eigen-t"><span class="mini ohne eigen-i" aria-hidden="true">✎</span><span class="kt">' + esc(r.titel) + "<small>Eigener Eintrag</small></span></span>") +
         '<button class="weg" data-weg="' + esc(r.id) + '" aria-label="' + esc(r.titel) + ' löschen">×</button></div>' +
-        '<div class="tagwahl" role="group" aria-label="Tag für ' + esc(r.titel) + '">' + abHeute().map((i) =>
-          '<button data-id="' + esc(r.id) + '" data-tag="' + i + '" aria-pressed="' + (x.tag === i) + '" aria-label="' + WT[i] + '"' + (i === hIdx() ? ' class="ht"' : "") + ">" + KURZ[i] + "</button>").join("") +
+        '<div class="tagwahl" role="group" aria-label="Tag für ' + esc(r.titel) + '">' + tageAb().map((d, k) =>
+          '<button data-id="' + esc(r.id) + '" data-datum="' + d + '" aria-pressed="' + (datumVon(x) === d) + '" aria-label="' + WT[wtag(d)] + " " + kurzDatum(d) + '"' + (k === 0 ? ' class="ht"' : "") + ">" + WT[wtag(d)].slice(0, 2) + "</button>").join("") +
         "</div></div>";
     };
 
@@ -349,7 +373,7 @@
       ok: "✓ Gemeinsamer Plan – auf allen Geräten gleich", offline: "Gerade keine Verbindung – Änderungen werden später übertragen" }[status]) + "</p>";
 
     function planZeichnen() {
-      const l = laden().filter((x) => R[x.id] || x.titel);
+      const l = laden().filter((x) => (R[x.id] || x.titel) && aktiv(x));   // Vergangenes wird ausgeblendet
       let html = '<p class="kap">Familienkochbuch</p><h1>Unser Wochenplan</h1>';
       if (!l.length) {
         el.innerHTML = html + '<div class="leer-plan"><p>' + (status === "lädt" ? "Plan wird geladen …" : "Noch nichts geplant.") +
@@ -357,16 +381,18 @@
           '<div class="unten"><a class="btn voll" href="#rezepte">Rezepte ansehen</a><button class="btn" data-eigen>✎ Eigener Eintrag</button></div>' + statusZeile();
         return;
       }
-      const h = l.filter((x) => x.tag === hIdx());
-      html += '<section class="heute"><p class="kap">Heute · ' + WT[hIdx()] + "</p>" + (h.length
+      const h = l.filter((x) => datumVon(x) === heute());
+      html += '<section class="heute"><p class="kap">Heute · ' + WT[wtag(heute())] + "</p>" + (h.length
         ? h.map((x) => R[x.id] ? '<a class="titel" href="' + x.id + '/">' + esc(R[x.id].titel) + "</a>" : '<p class="titel">' + esc(x.titel) + "</p>").join("") +
           (h.some((x) => R[x.id]) ? '<a class="btn voll" href="' + h.find((x) => R[x.id]).id + '/">Rezept öffnen</a>' : "")
         : '<p class="leer">Für heute ist noch nichts eingeteilt.</p>') + "</section>";
-      const offen = l.filter((x) => x.tag == null);
+      const offen = l.filter((x) => datumVon(x) == null);
       if (offen.length) html += '<section class="pool"><h2>Noch ohne Tag</h2><p class="small muted" style="margin:0 0 4px">Tippe auf einen Tag, um das Rezept einzuteilen.</p>' + offen.map(karte).join("") + "</section>";
-      abHeute().forEach((i, k) => {   // ab heute: heute, morgen, … (Vergangenes steht damit hinten, als nächste Woche)
-        const t = l.filter((x) => x.tag === i);
-        if (t.length) html += '<section class="tagblock' + (k === 0 ? " ist-heute" : "") + '"><h2>' + WT[i] + (k === 0 ? ' <small class="wann">heute</small>' : k === 1 ? ' <small class="wann">morgen</small>' : "") + "</h2>" + t.map(karte).join("") + "</section>";
+      // nach Datum ab heute (später als in 6 Tagen kommt nur vor, wenn man es von Hand so eingetragen hat)
+      const daten = [...new Set(tageAb().concat(l.map(datumVon).filter(Boolean)))].sort();
+      daten.forEach((d, k) => {
+        const t = l.filter((x) => datumVon(x) === d);
+        if (t.length) html += '<section class="tagblock' + (k === 0 ? " ist-heute" : "") + '"><h2>' + WT[wtag(d)] + ' <small class="wann">' + (k < 2 ? tagName(d) + " · " : "") + kurzDatum(d) + "</small></h2>" + t.map(karte).join("") + "</section>";
       });
       html += '<div class="unten"><a class="btn" href="#rezepte">＋ Rezept hinzufügen</a><button class="btn" data-eigen>✎ Eigener Eintrag</button>' + (l.length > 1 ? '<button class="btn" data-alle>Alle löschen</button>' : "") + "</div>";
       el.innerHTML = html + statusZeile();
@@ -375,7 +401,6 @@
     /* Eigener Eintrag: Titel eingeben und gleich einen Tag wählen */
     let eBlatt = null;
     function eigenFragen() {
-      const hi = hIdx();
       if (!eBlatt) {
         eBlatt = document.createElement("div"); eBlatt.className = "blatt-hg";
         eBlatt.addEventListener("click", (e) => {
@@ -383,10 +408,10 @@
           const b = e.target.closest("[data-ewahl]"); if (!b) return;
           const inp = eBlatt.querySelector("input"), titel = inp.value.trim();
           if (!titel) { inp.focus(); inp.classList.add("fehlt"); return; }
-          const tag = b.dataset.ewahl === "ohne" ? null : +b.dataset.ewahl;
+          const datum = b.dataset.ewahl === "ohne" ? null : b.dataset.ewahl, tag = datum ? wtag(datum) : null;
           eBlatt.hidden = true;
-          aendern({ art: "neu", id: "eigen-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), am: heute(), titel: titel.slice(0, 80), tag: tag });
-          toast(esc(titel) + (tag == null ? " · noch ohne Tag" : " → " + WT[tag]));
+          aendern({ art: "neu", id: "eigen-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), am: heute(), titel: titel.slice(0, 80), tag: tag, datum: datum });
+          toast(esc(titel) + (datum == null ? " · noch ohne Tag" : " → " + WT[tag] + " " + kurzDatum(datum)));
         });
         eBlatt.addEventListener("keydown", (e) => { if (e.key === "Escape") eBlatt.hidden = true; });
         document.body.appendChild(eBlatt);
@@ -394,7 +419,7 @@
       eBlatt.innerHTML = '<div class="blatt" role="dialog" aria-modal="true" aria-label="Eigener Eintrag"><p class="kap">Wochenplan</p><h2>Eigener Eintrag</h2>' +
         '<input class="e-titel" maxlength="80" placeholder="z. B. Essen gehen, bei Oma, Pizza bestellen" aria-label="Was gibt es?" autocomplete="off" enterkeyhint="done">' +
         '<p class="small muted" style="margin:12px 0 8px">An welchem Tag?</p><div class="tage">' +
-        abHeute().map((i, k) => '<button data-ewahl="' + i + '"' + (i === hi ? ' class="ht"' : "") + "><b>" + WT[i].slice(0, 2) + "</b><small>" + (k === 0 ? "heute" : k === 1 ? "morgen" : WT[i]) + "</small></button>").join("") + "</div>" +
+        tageKnoepfe("data-ewahl", "") + "</div>" +
         '<div class="blatt-fuss"><button class="btn" data-ewahl="ohne">Noch ohne Tag</button><button class="btn" data-zu>Abbrechen</button></div></div>';
       eBlatt.hidden = false;
       const inp = eBlatt.querySelector("input");
@@ -529,13 +554,13 @@
         suche = ""; try { sessionStorage.removeItem("kochbuch.suche"); } catch (er) {}
         rezepteZeichnen(); $("#q").focus(); return;
       }
-      const d = e.target.closest("[data-tag]");
+      const d = e.target.closest("[data-datum]");
       if (d) {   // Tag antippen = einteilen, nochmal antippen = wieder „ohne Tag“
-        const x = laden().find((y) => y.id === d.dataset.id), t = +d.dataset.tag;
+        const x = laden().find((y) => y.id === d.dataset.id), t = d.dataset.datum;
         if (!x) return;
-        const neu = x.tag === t ? null : t;
-        aendern({ art: "tag", id: x.id, tag: neu });
-        if (neu != null) toast(esc(titelVon(x)) + " → " + WT[t]);
+        const neu = datumVon(x) === t ? null : t;
+        aendern({ art: "tag", id: x.id, tag: neu ? wtag(neu) : null, datum: neu });
+        if (neu != null) toast(esc(titelVon(x)) + " → " + WT[wtag(neu)] + " " + kurzDatum(neu));
         return;
       }
       const b = e.target.closest("[data-weg],[data-alle]"); if (!b) return;
@@ -554,6 +579,10 @@
     window.addEventListener("pageshow", (ev) => { if (ev.persisted) { zuletzt = null; zeichne(); } abgleichen(); vAbgleichen(); });
     window.addEventListener("online", () => { abgleichen(); vAbgleichen(); });
     setInterval(() => { if (document.visibilityState === "visible") { abgleichen(); vAbgleichen(); } }, 20000);
+    // Tageswechsel (Ortszeit), auch wenn die App über Mitternacht offen bleibt
+    let tagJetzt = heute();
+    setInterval(() => { if (heute() !== tagJetzt) { tagJetzt = heute(); if (ansicht() === "plan") planZeichnen(); } }, 30000);
+    if (!SPEICHER) angleichen();
     zeichne();
   }
 
