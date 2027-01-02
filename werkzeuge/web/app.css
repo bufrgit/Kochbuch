@@ -56,6 +56,7 @@ h2{font:700 26px/1.1 var(--hand);color:var(--acc);margin:26px 0 8px}
 .leer-plan p{margin:0}
 .pool{background:var(--zettel);border-radius:14px;padding:4px 12px 10px;margin:16px 0 6px;box-shadow:var(--shadow)}
 .pool h2,.tagblock h2{margin:10px 0 4px}
+.tagblock h2 .wann{font:600 13px var(--sans);color:var(--soft);letter-spacing:.04em;margin-left:6px}
 .tagblock{padding:2px 12px 6px;margin:6px -12px 0;border-radius:14px}
 .tagblock.ist-heute{background:var(--heute)}
 .karte{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:4px 4px 10px 14px;box-shadow:var(--shadow)}
